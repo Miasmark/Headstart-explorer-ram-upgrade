@@ -1,0 +1,60 @@
+# Motherboard memory connector (2 x 25)
+
+Mapped by continuity from the motherboard's ISA slot. Source data:
+[`data/Headstart_Explorer_memory_expansion.xlsx`](../data/Headstart_Explorer_memory_expansion.xlsx).
+Row B entries in the spreadsheet that are plain numbers are ISA B-side pins
+(e.g. `11` = ISA B11); `31A` etc. are ISA A-side pins.
+
+| Pos | Row A | ISA pin | Row B | ISA pin |
+|---|---|---|---|---|
+| 1 | D7 | A2 | GND | — |
+| 2 | D6 | A3 | +5V | — |
+| 3 | D5 | A4 | RESET DRV | B2 |
+| 4 | D4 | A5 | /SMEMW | B11 |
+| 5 | D3 | A6 | /SMEMR | B12 |
+| 6 | D2 | A7 | /IOW | B13 |
+| 7 | D1 | A8 | /IOR | B14 |
+| 8 | D0 | A9 | /DACK0 (refresh) | B19 |
+| 9 | IOCHRDY | A10 | CLK | B20 |
+| 10 | AEN | A11 | **unknown** | — |
+| 11 | A19 | A12 | **unknown** | — |
+| 12 | A18 | A13 | **unknown** | — |
+| 13 | A17 | A14 | GND | — |
+| 14 | A16 | A15 | **unknown** | — |
+| 15 | A15 | A16 | **unknown** | — |
+| 16 | A14 | A17 | **unknown** | — |
+| 17 | A13 | A18 | **unknown** | — |
+| 18 | A12 | A19 | **unknown** | — |
+| 19 | A11 | A20 | A0 | A31 |
+| 20 | A10 | A21 | A1 | A30 |
+| 21 | A9 | A22 | A2 | A29 |
+| 22 | A8 | A23 | A3 | A28 |
+| 23 | A7 | A24 | A4 | A27 |
+| 24 | A6 | A25 | +5V | — |
+| 25 | A5 | A26 | GND | — |
+
+Row A is ISA A2–A26 in order.
+
+## Unknown pins (B10, B11, B12, B14–B18)
+
+The known pins already include everything a RAM card needs. The 8 unknown pins are
+therefore most likely **motherboard-generated** signals, not bus signals. Hypotheses,
+roughly in order of likelihood:
+
+1. **Presence / ID lines.** The card grounds (or strap-codes) one or more pins so the
+   BIOS/GUI knows the pack is installed. The Explorer GUI depicts attached hardware, so
+   these likely replace the memory-size / equipment DIP switches that other XT machines
+   read through the 8255 PPI (ports 60h/62h). Expect pull-ups on the motherboard side.
+2. **Decode / control from motherboard logic** — e.g. a select for the pack's window,
+   a line that disables onboard RAM or parity checking for that range, or a printer-
+   buffer window select.
+3. **Reserved for other modules.** /IOR and /IOW on a pure RAM connector hint that the
+   connector may be generic.
+
+## Notes
+
+- /IOR, /IOW and IOCHRDY: check whether the RAM Pac uses them at all. If /IOW reaches
+  U5 pin 1, the pack may be bank-switched (see [memory-map.md](memory-map.md)).
+- /DACK0 is the XT refresh indicator; the pack almost certainly uses it for DRAM refresh.
+
+See [test-checklist.md](test-checklist.md) for how to identify the unknown pins.

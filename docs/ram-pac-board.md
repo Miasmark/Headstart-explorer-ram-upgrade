@@ -1,0 +1,47 @@
+# RAM Pac board (EX-938-RP, PCB rev. A)
+
+Identified from photographs of both sides. PCB part number is printed on the solder
+side near the edge connector (partly legible: `P/N 9916504200`-ish — needs confirming).
+
+## Components
+
+| Ref | Part | Probable function |
+|---|---|---|
+| U1, U2 | Samsung KM44C256AP-10 | 256K x 4 DRAM, 100 ns, 20-pin DIP. Two chips = 256K x 8 = 256 KB. 9 multiplexed address pins (18 address bits). |
+| U3 | GoldStar GD74LS245 | 8-bit bidirectional data buffer between the card and D0–D7. |
+| U4 | GoldStar GD74LS240 | Inverting octal buffer — probably buffers incoming address and/or control lines. |
+| U5 | 20-pin DIP under a "RAM PACK" label | Almost certainly a PAL (16L8 / 16R4 / 16R6 / 16R8) or GAL16V8. Likely: address decode, RAS/CAS generation, '245 enable/direction, possibly address remapping (see [memory-map.md](memory-map.md)). |
+| U6, U7, U8 | GoldStar GD74LS158 | Quad 2:1 multiplexers (inverting). Switch row/column halves of the address onto the DRAM address pins. 3 x 4 = 12 channels; 256K x 4 DRAM needs only 9. |
+| U9 | GoldStar GD74LS74A | Dual D flip-flop — probably the RAS → mux-select → CAS timing chain, clocked from CLK. |
+| RP1, RP2, RP3 | DRA 330J8 | 33 Ω resistor networks — most likely series damping on DRAM address/RAS/CAS lines. |
+| C1–C9 | ceramic | Supply decoupling, one per IC. |
+| P1 | card edge | 2 x 25 contacts. Silkscreen marks pin 1 and 25 on the component side. |
+
+Date codes: logic 8930 / 8935, DRAM "943" → built around late 1989.
+
+## Observations relevant to upgrading / cloning
+
+- **Inversions:** '240 (inverting) feeding '158 (inverting) may cancel out. For DRAM the
+  address polarity does not matter as long as it is consistent, but it does matter for
+  refresh coverage (see below) and for any address bits the PAL decodes.
+- **Spare mux channels:** 12 mux channels vs. 9 used. 1M x 4 DRAMs in 20-pin DIP use
+  pin 5 as A9 (it is NC on 256K x 4) — *verify against both datasheets*. Whether this
+  helps depends on where the extra RAM could be mapped; see [memory-map.md](memory-map.md).
+- **Refresh:** the connector carries /DACK0 (XT refresh). The card most likely performs
+  RAS-only refresh during the DMA ch0 refresh cycle, using the incrementing low address
+  bits as the DRAM row. KM44C256 needs 512 rows / 8 ms; XT refresh at ~15 µs per cycle
+  covers 512 rows in ~7.7 ms, so the row address must come from the *lowest* address
+  bits (A0–A8). A clone must keep that arrangement (or use SRAM).
+- **Possible second footprint:** the solder side under U1/U2 shows an offset row of
+  holes that might be an alternate footprint (ZIP?) — unconfirmed.
+
+## To determine
+
+- Which edge contacts are actually used by the card (several have no visible traces).
+- Which card side mates with motherboard row A vs. row B. Easiest check: the GND and
+  +5V contacts (row B positions 1, 2, 24, 25) will have continuity to U3 pins 10 and 20.
+- Full netlist, especially every U5 pin, U1/U2 pin 5, and the 3 spare '158 channels.
+- U9 clock source and how its outputs feed RAS/CAS/mux select.
+- U5 type: peel the label, photograph markings. On 16R4/R6/R8, pin 1 = CLK and
+  pin 11 = /OE (usually grounded). If pin 1 is clocked by /IOW, the PAL may hold a
+  bank-select bit.
