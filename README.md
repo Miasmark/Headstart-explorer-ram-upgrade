@@ -15,7 +15,8 @@ only practical way to get more of them.
 | RAM Pac component identification | Done from photos — see [docs/ram-pac-board.md](docs/ram-pac-board.md) |
 | Motherboard memory connector → ISA mapping | 42 of 50 pins identified; 8 unknown — see [docs/memory-connector.md](docs/memory-connector.md) |
 | Hard drive connector | Strongly matches XTA — see [docs/hdd-connector-xta.md](docs/hdd-connector-xta.md) |
-| Memory map / what the PAL decodes | Hypotheses only — see [docs/memory-map.md](docs/memory-map.md) |
+| Software side (system disks) | Analysed — see [docs/software-findings.md](docs/software-findings.md) |
+| Memory map / what the PAL decodes | Paged half confirmed by software; conventional half to confirm — see [docs/memory-map.md](docs/memory-map.md) |
 | RAM Pac netlist (card side) | Not started |
 | U5 PAL contents | Not read yet (label still on) |
 | Clone PCB | Not started |
@@ -30,7 +31,8 @@ docs/
   ram-pac-board.md         parts on the RAM Pac and what each probably does
   memory-connector.md      motherboard memory connector pinout (2 x 25)
   hdd-connector-xta.md     motherboard hard drive connector vs. XTA pinout
-  memory-map.md            512K base + 256K pack: where the pack's RAM can go
+  memory-map.md            512K base + 256K pack: where the pack's RAM goes
+  software-findings.md     what the Explorer system software expects of the pack
   test-checklist.md        continuity / probing / software tests still to do
 data/
   Headstart_Explorer_memory_expansion.xlsx   original continuity map (motherboard side)
@@ -39,8 +41,11 @@ data/
 ## Key facts so far
 
 - Explorer base RAM: **512K**. The pack adds 256K → 768K total, which does not fit
-  below the 640K conventional limit. Part of the pack must be mapped elsewhere
-  (or banked), which is the most likely reason the card uses a PAL.
+  below the 640K conventional limit.
+- The system software (`PBUFFER.SYS`, the GUI) uses **128K of the pack as 8 banks of
+  16K, seen through a window at DC000–DFFFF, bank selected with `OUT 208h, 80h+bank`**.
+  The GUI's "RAM Pac Installed" check is a write/read of `1234h` at `DC00:0000` after
+  `OUT 208h,80h`. The other 128K is presumably conventional memory at 80000–9FFFF.
 - The memory connector carries the full 8-bit XT bus subset a RAM card needs
   (A0–A19, D0–D7, AEN, /SMEMR, /SMEMW, /IOR, /IOW, /DACK0 refresh, RESET, CLK,
   IOCHRDY) plus 8 pins that do not go to ISA.

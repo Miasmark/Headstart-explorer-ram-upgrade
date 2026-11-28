@@ -28,6 +28,14 @@ Tick items off and record results in the relevant doc (or the spreadsheet in `da
 - [ ] Powered, pack installed: which levels change.
 - [ ] Follow the trace on the motherboard to the chip and pin each lands on
       (8255 PPI? chipset? buffer? PAL?).
+- [ ] **Port 208h test (pack removed):** in DEBUG run `O 208 80`, `O 208 81`, `O 208 82`,
+      `O 208 84`, `O 208 87`, `O 208 00`, checking the level of each unknown pin after
+      each command. Pins that follow bits 0–2 (or bit 7) are bank/enable outputs from
+      the motherboard.
+- [ ] **Window select (pack removed):** scope/logic-probe the unknown pins while a
+      DEBUG loop or `D DC00:0` reads the DC000–DFFFF window; compare with `D D800:0`
+      and `D 8000:0`. A pin that pulses only for DC000–DFFFF (or 80000–9FFFF) is a
+      motherboard-generated select.
 
 ## Motherboard HDD connector (see hdd-connector-xta.md)
 
@@ -39,7 +47,20 @@ Tick items off and record results in the relevant doc (or the spreadsheet in `da
 ## Software / system
 
 - [ ] Memory reported with and without the pack (BIOS, GUI, `MEM`, `CHKDSK`).
-- [ ] `DEBUG` write/read test of segments 8000, 9000, C000–E000 with and without the pack.
+- [ ] With the pack installed, reproduce the GUI's detection and bank switching in DEBUG:
+      ```
+      O 208 80
+      E DC00:0 34 12
+      D DC00:0 L2        -> 34 12
+      O 208 81
+      D DC00:0 L2        -> different (bank 1)
+      O 208 80
+      D DC00:0 L2        -> 34 12 again
+      ```
+      Repeat without the pack (expect FF FF).
+- [ ] Does `O 208 00` (bit 7 clear) make the window disappear?
+- [ ] `DEBUG` write/read test of segments 8000 and 9000 with and without the pack
+      (is the other 128K conventional memory at 80000–9FFFF?).
 - [ ] Manual: printer caching section — any driver name or segment address?
 - [ ] Does the GUI's hardware picture change with the pack in/out? (identifies the
       presence line once the unknown pins are probed)

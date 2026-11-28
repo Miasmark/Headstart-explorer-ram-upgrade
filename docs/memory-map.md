@@ -1,60 +1,57 @@
 # Memory map: 512K base + 256K pack
 
-The Explorer has **512K** on the motherboard (00000–7FFFF). The RAM Pac adds 256K,
-for 768K total — more than the 640K conventional limit (00000–9FFFF), and A0000–BFFFF
-is video. So the pack **cannot** be one contiguous 256K block above the base RAM.
+The Explorer has **512K** on the motherboard (00000–7FFFF). The RAM Pac adds 256K.
+768K does not fit below the 640K conventional limit, and A0000–BFFFF is video, so the
+pack has to split itself.
 
-The connector carries A0–A19 and AEN, so the card can see the whole 1 MB space and
-decide for itself where to respond. The DRAM itself only needs 18 address bits; the
-PAL (U5) must translate the CPU address into a pack address.
+## What the software shows (see [software-findings.md](software-findings.md))
 
-## Hypotheses for where the 256K goes
+| Pack half | CPU address | How it is used | Status |
+|---|---|---|---|
+| 128K paged | 16K window at **DC000–DFFFF**, 8 banks selected by **`OUT 208h, 80h+bank`** | printer buffer (`PBUFFER.SYS`), RAM Pac detection | **confirmed by code** |
+| 128K conventional | presumably **80000–9FFFF** (brings DOS to 640K) | normal DOS memory | to be confirmed (`MEM`/`CHKDSK` with and without the pack) |
 
-### A. 128K conventional + 128K upper memory (most likely)
+The earlier "bank switched via I/O" and "128K in upper memory" hypotheses turn out to be
+the same thing: the upper 128K is EMS-style bank switched through a 16K window.
 
-| Pack half | CPU address | Use |
-|---|---|---|
-| 1st 128K | 80000–9FFFF | brings conventional memory to 640K |
-| 2nd 128K | somewhere in C0000–EFFFF (e.g. C0000–DFFFF or D0000–EFFFF) | printer buffer / RAM disk / driver use |
+## Address decode the hardware must do
 
-With 128K-aligned windows the decode is small:
+Paged window (CPU A19–A14 = 1101 11):
 
-- 80000–9FFFF → A19=1, A18=0
-- C0000–DFFFF → A19=1, A18=1, A17=0
+```
+DC000–DFFFF  ->  A19=1 A18=1 A17=0 A16=1 A15=1 A14=1
+pack address = { bank[2:0], A13..A0 }   (17 bits = 128K)
+```
 
-The PAL would select the pack from A19/A18/A17 (+ AEN, /SMEMR, /SMEMW) and produce the
-pack's "bank" address bit, plus RAS/CAS enables and '245 control. This fits a single
-16L8 nicely.
+Conventional half (if 80000–9FFFF):
 
-The manual mentions using some memory for **printer caching**. That could be a TSR
-using conventional memory, but it would also be a natural use for a 128K upper-memory
-window that DOS can't otherwise use.
+```
+80000–9FFFF  ->  A19=1 A18=0
+pack address = { A16..A0 }              (17 bits = 128K)
+```
 
-### B. Bank switched via I/O
+The DRAMs need 18 bits: one extra bit picks the half (paged vs conventional), so the
+DRAM address is { half, 17 bits } with the 17 bits coming either from A16..A0 or from
+bank[2:0] + A13..A0. That is exactly the kind of steering 3 x '158 plus a PAL can do.
 
-/IOR and /IOW are on the connector. If U5 is a registered PAL (16R4/R6/R8) with pin 1
-(CLK) driven by /IOW (or a decode of it), the pack might be a small EMS-style
-bank-switched memory. Check U5 pin 1 first.
+## Where is the bank register?
 
-### C. Only 128K usable
+A full decode of I/O 208h needs A0–A9 + AEN + /IOW — more than a PAL also handling
+memory decode can comfortably take, and the pack has no obvious 3-bit latch
+(the '74 only has 2 flip-flops). Two possibilities:
 
-128K mapped at 80000–9FFFF and the rest unused. Unlikely given the cost, but possible.
+1. **Motherboard holds the bank register** (decodes 208h) and passes bank bits and/or a
+   window select to the pack on the unknown connector pins. Fits the 8 unknown pins well.
+2. **Pack holds it** in a registered PAL (16R4/R6/R8) clocked by /IOW with partial
+   address decode.
 
-## Tests that decide between these
-
-1. With and without the pack: what does the BIOS / `MEM` / `CHKDSK` report? (512K → 640K?)
-2. With the pack installed, in `DEBUG`, try writing and reading back in each 64K
-   segment from C000 to E000 (`E C000:0 55 AA`, then `D C000:0 L2`), avoiding any
-   segment that holds ROM. Repeat without the pack. RAM that only appears with the
-   pack installed shows where the second half is.
-3. Netlist which address lines reach U5, and which of its outputs feed the DRAM
-   address muxes.
-4. Read the printer-caching section of the manual for any address/segment or driver
-   name (a `.SYS` or TSR that takes a segment address would give it away).
+Test: with the pack **removed**, run `O 208 80` … `O 208 87` in DEBUG and watch the
+unknown pins. If they follow the low 3 bits, it is option 1. See
+[test-checklist.md](test-checklist.md).
 
 ## Implications for a larger pack
 
-Even a 1M x 4 DRAM swap could only use free address space: 80000–9FFFF plus whatever
-upper-memory blocks the Explorer leaves free. Anything beyond that would need bank
-switching (EMS-style), which means new logic and a driver. A straight clone of the
-256K pack should come first.
+Bank switching makes a bigger pack attractive: the software already handles banks
+through port 208h. `PBUFFER.SYS` hard-codes 8 banks, but the bank byte has spare bits
+(3–6), so more banks are possible at the hardware level. Using them would need modified
+software (a patched `PBUFFER.SYS`, or an EMS driver). First goal is still a faithful 256K clone.

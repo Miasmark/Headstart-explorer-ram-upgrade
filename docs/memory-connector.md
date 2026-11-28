@@ -41,6 +41,13 @@ The known pins already include everything a RAM card needs. The 8 unknown pins a
 therefore most likely **motherboard-generated** signals, not bus signals. Hypotheses,
 roughly in order of likelihood:
 
+0. **Bank-select bits / window select (new, strongest lead).** The software banks the
+   pack's upper 128K through a 16K window at DC000h using `OUT 208h, 80h+bank`
+   (see [software-findings.md](software-findings.md)). If the motherboard decodes port
+   208h and the DC000–DFFFF window, the pack needs 3 bank bits plus one or two selects
+   from the motherboard — that would account for most of the unknown pins. Note that the
+   GUI's "RAM Pac Installed" test is a memory write/read at DC000h, so no presence pin
+   is *required* for the GUI.
 1. **Presence / ID lines.** The card grounds (or strap-codes) one or more pins so the
    BIOS/GUI knows the pack is installed. The Explorer GUI depicts attached hardware, so
    these likely replace the memory-size / equipment DIP switches that other XT machines
