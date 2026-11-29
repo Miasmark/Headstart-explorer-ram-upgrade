@@ -1,0 +1,8 @@
+# hdl/rampac74 runs, 2026-11-29 (Icarus Verilog 12.0)
+## sh hdl/rampac74/run.sh
+main: RESULT PASS (want PASS) -> as expected | T1 PASS T2 PASS T3 PASS T4 PASS T6 PASS T7 PASS T8 PASS T9 PASS | margins: 4.77 MHz: 309.0 ns 10 MHz: 90.0 ns 
+mut_688_noaen: RESULT FAIL (want FAIL) -> as expected | T1 PASS T2 PASS T3 PASS T4 PASS T6 PASS T7 FAIL T8 PASS T9 PASS | margins: 4.77 MHz: 309.0 ns 10 MHz: 90.0 ns 
+mut_157_alias: RESULT FAIL (want FAIL) -> as expected | T1 PASS T2 PASS T3 FAIL T4 FAIL T6 PASS T7 PASS T8 PASS T9 FAIL | margins: 4.77 MHz: 309.0 ns 10 MHz: 90.0 ns 
+mut_conv_y5: RESULT FAIL (want FAIL) -> as expected | T1 FAIL T2 PASS T3 FAIL T4 FAIL T6 FAIL T7 PASS T8 FAIL T9 PASS | margins: 4.77 MHz: 309.0 ns 10 MHz: 90.0 ns 
+slow_sram: RESULT FAIL (want FAIL) -> as expected | T1 PASS T2 PASS T3 PASS T4 PASS T6 PASS T7 PASS T8 PASS T9 FAIL | margins: 4.77 MHz: 263.0 ns 10 MHz: 25.0 ns 
+runs not as expected: 0

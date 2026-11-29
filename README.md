@@ -22,6 +22,7 @@ only practical way to get more of them.
 | U5 PAL contents | Not read yet (label still on) |
 | SRAM + EMS clone design | Draft — see [docs/sram-ems-design.md](docs/sram-ems-design.md) |
 | Clone FPGA logic | Written and verified in simulation (bench all pass); open-flow fit 53 LUT4 — see [hdl/rampac/](hdl/rampac/) |
+| Clone in 74HCT + SRAM (no EMS) | Netlist written and simulated, all tests pass, margins 309 ns / 90 ns at 4.77 / 10 MHz — see [docs/rampac74-design.md](docs/rampac74-design.md) |
 | Other expansion ideas | Sized — see [docs/expansion-options.md](docs/expansion-options.md) |
 | Motherboard ROMs | All three read: ROM disk (3 banks, MS-DOS 3.31 + GUI), window E0000–FFFFF via port 298h, BIOS analysed (memory sizing, VT table, ports) — see [docs/rom-findings.md](docs/rom-findings.md) — see [docs/rom-findings.md](docs/rom-findings.md) |
 | Clone PCB | Not started — waiting on physical measurements |
@@ -42,8 +43,10 @@ docs/
   expansion-options.md     what each further idea would take (ROM, OPL2, RP2350, ISA slot)
   rom-findings.md          motherboard ROMs: ROMDOS, the banked ROM window, how they were read
   rom-replacement.md       repair options for the ROM sockets; ROM vs disk software versions
+  rampac74-design.md       74HCT + SRAM clone: parts, netlist with pin numbers, timing
   test-checklist.md        continuity / probing / software tests still to do
 hdl/rampac/                FPGA logic for the clone, bench and fit scripts
+hdl/rampac74/              74HCT + SRAM clone: chip-level netlist and bench
 tools/romdisk/             builds ROM-disk / replacement ROM images from your own dumps
 data/
   Headstart_Explorer_memory_expansion.xlsx   original continuity map (motherboard side)
