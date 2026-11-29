@@ -17,7 +17,6 @@ INT 15h "VT" interface, the port 208h / DC000 window test, the ROMDOS window and
 count, a free-space verdict for an EMS frame, the PicoMEM's ROM and ports, and a list of
 ports known to be unsafe to read (2E8h/25Dh sequence).
 
-Status: the InfoPlus archives could not be fetched from this session (the mirrors'
-connections were dropped by the session's network proxy); the owner will upload them.
-Then: confirm the licence text, add the source here with its origin, try building with
-Free Pascal's i8086 DOS target (Turbo Pascal 6 is not free), add the Explorer page.
+Status (2026-11-29): the owner supplied both archives; licence confirmed as public domain;
+unmodified copy in [third_party/infoplus-1.58/](../third_party/infoplus-1.58/ORIGIN.md)
+with notes on running it safely on the Explorer (skip page 8's sound-card port probes).
