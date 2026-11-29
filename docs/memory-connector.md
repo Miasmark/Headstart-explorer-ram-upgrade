@@ -44,6 +44,7 @@ Row A is ISA A2–A26 in order.
 | B10 | U7 (second 74LS158) pin 13 = input **4B** of multiplexer 4 [owner, 2026-11-29] | an address bit from the motherboard into the DRAM row/column multiplexing: most likely a bank bit for the DC000 window, which points to the motherboard holding the port 208h register |
 | B11 | U4 (74LS240) pin 4 = input **1A2**; inverted output on pin 16 (1Y2) [owner, 2026-11-29] | a motherboard signal buffered and inverted on the card; destination of pin 16 still to trace |
 | B12 | not connected on the RAM Pac [owner, 2026-11-29] | unused by the pack; the clone leaves it open |
+| B14 | not connected on the RAM Pac [owner, 2026-11-29] | unused by the pack; the clone leaves it open |
 
 74LS240 pins: group 1 enable /1G = 1, inputs 2/4/6/8 -> outputs 18/16/14/12; group 2 enable
 /2G = 19, inputs 11/13/15/17 -> outputs 9/7/5/3; GND 10, VCC 20.
