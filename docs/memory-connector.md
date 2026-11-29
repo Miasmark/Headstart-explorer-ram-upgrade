@@ -42,9 +42,14 @@ Row A is ISA A2–A26 in order.
 | Pin | Card connection | Meaning |
 |---|---|---|
 | B10 | U7 (second 74LS158) pin 13 = input **4B** of multiplexer 4 [owner, 2026-11-29] | an address bit from the motherboard into the DRAM row/column multiplexing: most likely a bank bit for the DC000 window, which points to the motherboard holding the port 208h register |
+| B11 | U4 (74LS240) pin 4 = input **1A2**; inverted output on pin 16 (1Y2) [owner, 2026-11-29] | a motherboard signal buffered and inverted on the card; destination of pin 16 still to trace |
 
-Next to trace: U7 pins 14 (4A, the paired input), 12 (4Y, to which DRAM pin), 1 (select)
-and 15 (enable); the other unknown pins on the card side; and on the motherboard, where
+74LS240 pins: group 1 enable /1G = 1, inputs 2/4/6/8 -> outputs 18/16/14/12; group 2 enable
+/2G = 19, inputs 11/13/15/17 -> outputs 9/7/5/3; GND 10, VCC 20.
+
+Next to trace: all eight U4 inputs (which contacts) and outputs (where they go), starting
+with pin 16; U4 pins 1 and 19; U7 pins 14 (4A, the paired input), 12 (4Y, to which DRAM
+pin), 1 (select) and 15 (enable); the remaining unknown pins on the card side; and on the motherboard, where
 B10 comes from (74LS173 output?) and whether it follows `O 208 80/81` in DEBUG.
 
 The known pins already include everything a RAM card needs. The 8 unknown pins are
