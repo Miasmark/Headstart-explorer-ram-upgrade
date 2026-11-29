@@ -87,6 +87,35 @@ a typo fix, a faster print path, and fixes without new messages elsewhere. The
 similarity figures include shifted addresses, so they understate how much is identical.
 Nothing here was run on the Explorer.
 
+### NAVIGATE (the Disk Navigator) in detail
+
+Function-level comparison (code split at `push bp / mov bp,sp`, instructions compared with
+addresses and constants masked): **83 of 104 functions are identical**; the changes are
+concentrated in a few areas.
+
+1. **Diskette-change robustness (new).** A new function runs before the navigator's main
+   loop. Guarded by a toolkit query (INT 66h function 79h) and a counter taken modulo a
+   setting, it calls `int86` (new in this build: the C runtime's int86 and DOS-error
+   translation are linked in) to:
+   - `INT 13h AH=00h, DL=01h` — reset the floppy controller for **drive B:** (the external
+     drive), and
+   - `INT 21h AH=0Dh` — DOS disk reset (flush buffers).
+   Reading [estimate]: this makes DOS notice a swapped diskette in the external drive
+   (5.25-inch drives often lack disk-change detection, which leaves DOS showing a stale
+   directory). It fits the "That is not the correct diskette" handling in the main loop.
+2. **File-list scrolling reworked.** The list shows 17 lines (11h). v1.12 has new or larger
+   routines for line up/down, page up/down (17 lines) and home/end that keep the
+   selection visible and scroll by one line at the edges, plus a **new full-list redraw**
+   that saves the toolkit's drawing state (INT 66h functions 91h/90h, 4-byte value),
+   sets it, redraws the 17 rows and restores it. ROM routines that did this arithmetic
+   inline are smaller in v1.12 (code moved into the new functions).
+3. **List-item drawing** now also saves, sets and restores that toolkit state around each
+   item (likely a clip region or origin [estimate]): a drawing fix.
+4. The event dispatcher changed slightly (jump tables make the exact change hard to read).
+
+None of this was run on the Explorer; the toolkit function numbers are known only by
+their use here.
+
 ## Building replacement images
 
 `tools/romdisk/romdisk.py` builds the three chip images and the 512K miniboard image from
