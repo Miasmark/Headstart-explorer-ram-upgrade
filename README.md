@@ -41,6 +41,7 @@ docs/
   sram-ems-design.md       draft design: SRAM + FPGA clone with LIM EMS (CPLD fallback)
   expansion-options.md     what each further idea would take (ROM, OPL2, RP2350, ISA slot)
   rom-findings.md          motherboard ROMs: ROMDOS, the banked ROM window, how they were read
+  rom-replacement.md       repair options for the ROM sockets; ROM vs disk software versions
   test-checklist.md        continuity / probing / software tests still to do
 hdl/rampac/                FPGA logic for the clone, bench and fit scripts
 data/

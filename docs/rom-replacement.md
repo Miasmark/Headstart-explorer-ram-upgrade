@@ -1,0 +1,79 @@
+# Replacing the motherboard ROMs (repairability)
+
+Status: idea stage, 2026-11-29. Background: [rom-findings.md](rom-findings.md). The chip
+images are the owner's (EX105B set, board B) and are not stored in this repo.
+
+## What the sockets carry
+
+- Three 32-pin sockets, IC03 (bank 0 + BIOS), IC04 (bank 1), IC05 (bank 2), in a row.
+- On board B they hold 28-pin 1 Mbit mask ROMs, bottom-aligned. Mask-ROM pins as read on
+  the T56: pin 20 = /CE, pin 22 = A16, the rest as a 27C512. In socket numbering: /CE on
+  22, A16 on 24, socket 1, 2, 31, 32 empty.
+- Board B has jumpers JMP1 ("EPROM / MASK"), JMP2, JMP3 to rewire the sockets for 32-pin
+  EPROMs. Board A instead uses EPROMs with A16 and /OE legs swapped.
+- Only the window decode distinguishes the three chips: A0–A16 and D0–D7 are almost
+  certainly common to all three sockets, and each socket has its own /CE (to confirm with
+  a continuity check).
+- The BIOS lives in IC03: if IC03 fails, the machine does not start at all.
+
+## Option A: one EPROM or flash per socket (no new board)
+
+- Program a 1 Mbit JEDEC part (27C010, or the 5 V flash SST39SF010A) with each 128K image.
+- Board B: set the sockets to EPROM with JMP1–JMP3, after checking what they switch
+  (pins 1, 2, 24, 30, 31, 32). For a flash part, /WE (pin 31) must sit high.
+- Board A: as it is done now (A16/OE legs swapped), or through an adapter socket.
+- Cheapest, and uses parts that are easy to program. Three chips to program.
+
+## Option B: one miniboard for all three sockets
+
+One 5 V flash holds all three images; the board plugs fully into one socket and needs only
+the /CE pins of the other two.
+
+```
+SST39SF040 (512K x 8, 5 V)       IC03 socket: A0–A16, D0–D7, /CE03, VCC, GND
+  A0–A16, D0–D7 <-------------- (common bus, taken from one socket)
+  A17 <------------------------ /CE04   (from IC04's socket, one pin)
+  A18 <------------------------ /CE05   (from IC05's socket, one pin)
+  /CE <-- AND(/CE03,/CE04,/CE05)  one 3-input AND gate (74HC11 gate or 74LVC1G11 at 5 V)
+  /OE <-- GND (or the socket's /OE in EPROM mode)
+  /WE <-- VCC
+```
+
+No inverters are needed if the images are placed to match the /CE levels:
+
+| Selected | /CE03 /CE04 /CE05 | A18 A17 | Flash offset | Image |
+|---|---|---|---|---|
+| bank 0 | 0 1 1 | 1 1 | 60000h | IC03 (BIOS + bank 0) |
+| bank 1 | 1 0 1 | 1 0 | 40000h | IC04 |
+| bank 2 | 1 1 0 | 0 1 | 20000h | IC05 |
+| none | 1 1 1 | – | – | flash off |
+
+(00000h is never selected; fill it with FF.)
+
+- Pins into IC04/IC05: only their /CE are needed electrically. Extra pins on shared nets
+  (address, data, GND) can be added purely for mechanical support.
+- Fewer parts to fail, one chip to program, and the board can be made with a socket for
+  the flash. PLCC-32 or TSOP-32 keeps it small.
+- To check first: that the /CE lines really are separate per socket and A/D are shared;
+  the pin numbers in the jumper setting used; the clearance above the sockets (case,
+  keyboard, drives).
+
+## Version of the ROM set (EX105B) vs the disks
+
+The ROM software is **older** than the owner's Master Disk v1.12:
+
+| | ROM disk (EX105B) | Master Disk v1.12 |
+|---|---|---|
+| `LAUNCH.CMD` | V1.05, 2,632 bytes, 1989-09-24 | V1.12, 3,702 bytes, 1990-09-26 (adds the `\PATCHES\` mechanism) |
+| GUI programs (`TOOLKIT.CMD`, `*.EXP`) | 1989-09-24, compressed (Knowledge Dynamics loader) | 1990-09-26, larger |
+| `PBUFFER.SYS` | 825 bytes, 1989-09-24 | 927 bytes, 1990-09-25 |
+| `AUTOEXEC.BAT` | `ver B` | `ver D` |
+| `COMMAND.COM`, `MSDOS.SYS`, `MOUSE.SYS`, `CONFIG.SYS` | identical | identical |
+| `IO.SYS` | 23,095 bytes, 1989-06-20 (ROM-boot build) | 23,581 bytes, 1989-06-14 |
+| BIOS | "HEADSTART EXPLORER ver. 1.1", 09/15/89 | – |
+
+- The `ver B` / `ver D` lines look like release markers: B matches the EX105**B** ROM set
+  [estimate].
+- The GUI looks for updated programs on disk first and falls back to the ROM copies
+  ("Using internal version"), so the floppy carried the updates.
+- Board A's EX105**A** set is presumably older still; reading it would show the progression.
