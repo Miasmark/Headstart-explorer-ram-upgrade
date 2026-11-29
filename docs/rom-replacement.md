@@ -58,6 +58,35 @@ No inverters are needed if the images are placed to match the /CE levels:
   the pin numbers in the jumper setting used; the clearance above the sockets (case,
   keyboard, drives).
 
+## What changed between the ROM (1989) and the Master Disk v1.12 (1990)
+
+Method (2026-11-29): the ROM copies of `TOOLKIT.CMD` and the eight `.EXP` programs are
+packed behind a Knowledge Dynamics loader stub. Each stub was run in a minimal x86/DOS
+emulator (Unicorn; it only needs DOS version, memory resize, open/seek/read/close of its
+own file) until the unpacked program made its first toolkit call (INT 66h) or, for the
+toolkit, after unpacking; the memory image was then compared with the v1.12 file (code
+bytes, and strings in the data segment). Work files stay in scratch.
+
+| Program | Code size ROM -> v1.12 | Byte similarity (code) | Larger changed regions | Visible change |
+|---|---|---|---|---|
+| TOOLKIT.CMD | 64,624 -> 64,624 | 0.950 | 17 | none (only data tables differ) |
+| BB.EXP | 21,184 -> 21,536 (+352) | 0.950 | 8 | adds the credit "Walt Bilofsky" |
+| NAVIGATE.EXP | 17,744 -> 18,320 (+576) | 0.861 | 18 | largest code growth (the Disk Navigator) |
+| CALC.EXP | 13,344 -> 13,360 (+16) | 0.919 | 2 | none |
+| CONTROL.EXP | 10,176 -> 10,160 (−16) | 0.932 | 10 | none |
+| DATEBOOK.EXP | 33,536 -> 33,552 (+16) | 0.896 | 9 | none |
+| FILE.EXP | 22,592 -> 22,640 (+48) | 0.929 | 6 | none |
+| PHONE.EXP | 17,264 -> 17,408 (+144) | 0.893 | 23 | new graphics/table data |
+| WORD.EXP | 51,184 -> 51,312 (+128) | 0.886 | 13 | **new "The file … already exists. Do you want to overwrite it?" prompt; typo "Find This Teyt" fixed to "Text"** |
+| LAUNCH.CMD | 2,632 -> 3,702 | – | – | V1.05 -> V1.12; adds a built-in glyph set; `\PATCHES\` was already in V1.05 |
+| PBUFFER.SYS | 825 -> 927 | 0.758 | 7 | **drives the printer port directly** (data out, busy-wait with timeout, strobe) instead of relying on the BIOS printer call; same buffer design |
+
+Reading [estimate]: v1.12 is a maintenance release of the same programs (same compiler
+output, 86–95 % identical code), with one user-visible feature (WORD's overwrite check),
+a typo fix, a faster print path, and fixes without new messages elsewhere. The
+similarity figures include shifted addresses, so they understate how much is identical.
+Nothing here was run on the Explorer.
+
 ## Building replacement images
 
 `tools/romdisk/romdisk.py` builds the three chip images and the 512K miniboard image from
@@ -71,7 +100,7 @@ The ROM software is **older** than the owner's Master Disk v1.12:
 
 | | ROM disk (EX105B) | Master Disk v1.12 |
 |---|---|---|
-| `LAUNCH.CMD` | V1.05, 2,632 bytes, 1989-09-24 | V1.12, 3,702 bytes, 1990-09-26 (adds the `\PATCHES\` mechanism) |
+| `LAUNCH.CMD` | V1.05, 2,632 bytes, 1989-09-24 (already has the `\PATCHES\` mechanism) | V1.12, 3,702 bytes, 1990-09-26 (adds a built-in glyph set) |
 | GUI programs (`TOOLKIT.CMD`, `*.EXP`) | 1989-09-24, compressed (Knowledge Dynamics loader) | 1990-09-26, larger |
 | `PBUFFER.SYS` | 825 bytes, 1989-09-24 | 927 bytes, 1990-09-25 |
 | `AUTOEXEC.BAT` | `ver B` | `ver D` |
@@ -89,7 +118,7 @@ The ROM software is **older** than the owner's Master Disk v1.12:
   codes 8930–8935), while floppies could be reissued during the product's life (Programs
   and Tutorial disks 1989-09, Master Disk v1.12 1990-09). The update path was designed in:
   `BB.EXP` asks for an "Explorer Update disk", the apps fall back to the "internal version",
-  and `LAUNCH.CMD` V1.12 adds a `\PATCHES\` folder with an "unpatched version" fallback.
+  and `LAUNCH.CMD` (already V1.05 in ROM) looks in a `\PATCHES\` folder, with an "unpatched version" fallback.
 - The v1.12 files are larger, full replacements, so they would not fit into the fixed
   670-sector, three-bank ROM disk as they are; keeping them on floppy (or hard disk) is the
   practical route.
