@@ -65,6 +65,16 @@ Tick items off and record results in the relevant doc (or the spreadsheet in `da
 - [ ] Does the GUI's hardware picture change with the pack in/out? (identifies the
       presence line once the unknown pins are probed)
 
+## For the SRAM + EMS design (see sram-ems-design.md)
+
+- [ ] Upper-memory survey: in DEBUG, `D C000:0`, `C800:0`, `D000:0`, `D800:0`,
+      `E000:0`, `E800:0`, `F000:0`. `55 AA` at offset 0 = option ROM; all `FF` = empty.
+      Do it with and without the pack, and with the hard disk attached if available.
+- [ ] Free I/O ports: `I 260` … `I 263` (default EMS registers) and `I 388` should
+      read `FF`.
+- [ ] Physical space inside the Explorer with the RAM Pac plugged in: where, and how much.
+- [ ] Maximum component height inside the closed cartridge shell.
+
 ## Later
 
 - [ ] Read / reverse-engineer U5 equations (programmer read if unprotected, otherwise

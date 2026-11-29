@@ -20,7 +20,8 @@ only practical way to get more of them.
 | What the PAL decodes / where the bank register lives | Open — next: probe unknown pins during `OUT 208h` |
 | RAM Pac netlist (card side) | Not started |
 | U5 PAL contents | Not read yet (label still on) |
-| Clone PCB | Not started |
+| SRAM + EMS clone design | Draft — see [docs/sram-ems-design.md](docs/sram-ems-design.md) |
+| Clone PCB | Not started — waiting on physical measurements |
 
 Next measurements are listed in [docs/test-checklist.md](docs/test-checklist.md).
 
@@ -34,6 +35,7 @@ docs/
   hdd-connector-xta.md     motherboard hard drive connector vs. XTA pinout
   memory-map.md            512K base + 256K pack: where the pack's RAM goes
   software-findings.md     what the Explorer system software expects of the pack
+  sram-ems-design.md       draft design: SRAM + CPLD clone with LIM EMS
   test-checklist.md        continuity / probing / software tests still to do
 data/
   Headstart_Explorer_memory_expansion.xlsx   original continuity map (motherboard side)
