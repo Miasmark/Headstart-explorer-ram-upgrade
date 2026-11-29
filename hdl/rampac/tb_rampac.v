@@ -6,17 +6,23 @@
 //   T2 GUI detection      OUT 208h,80h; save/1234h/read back/restore at DC00:0000 (TOOLKIT.CMD)
 //   T3 print-buffer banks 8 banks x 16K at DC000 are separate (PBUFFER.SYS)
 //   T4 conventional       80000-9FFFF read/write, separate from the banks
-//   T5 EMS                page registers 260h-263h, frame E0000, unmapped and out-of-range pages
+//   T5 EMS                page registers 260h-263h, frame at FB (default C0000), unmapped and out-of-range pages
 //   T6 DMA                memory cycles with AEN high still reach the SRAM
 //   T7 I/O decode         all 1024 ports x AEN: only 208h and 260h-263h with AEN low write a register
-//   T8 no response        reads outside the windows never enable the buffer or the SRAM
+//   T8 no response        reads outside the windows (incl. the ROMDOS window E0000-FFFFF) never answer
 //   T9 fast bus           T2, T3 and T5 again with a 10 MHz bus clock
 // Negative controls (must FAIL): -DMUT_AEN_MEM (T6), -DMUT_PB_NOEN (T1),
-// -DMUT_CONV_WIDE (T8: conventional decode without A17 also answers at A0000-BFFFF).
+// -DMUT_CONV_WIDE (T8: conventional decode without A17 also answers at A0000-BFFFF),
+// -DTB_FRAME=4'hE (T8: an EMS frame at E000 collides with the Explorer's ROMDOS window).
 `timescale 1ns/1ps
 `default_nettype none
 
 module tb_rampac;
+`ifndef TB_FRAME
+`define TB_FRAME 4'hC
+`endif
+    localparam [3:0]  FRAME = `TB_FRAME;               // EMS frame segment (A19-A16)
+    localparam [19:0] FB    = {FRAME, 16'h0000};       // frame base address
     // ---------------------------------------------------------------- bus (5 V side)
     reg  [19:0] A = 0;
     reg         AEN = 0, MEMR_n = 1, MEMW_n = 1, IOW_n = 1, RESET = 1;
@@ -37,7 +43,7 @@ module tb_rampac;
     always #9.398 clk = ~clk;                        // 53.2 MHz OSCH
     wire [7:0] DC;                                   // card side of the '245
     wire [6:0] sa; wire ce_n, oe_n, we_n, boe_n, bdir;
-    rampac_top dut (.clk(clk), .a(a_c), .aen(aen_c), .memr_n(memr_c), .memw_n(memw_c),
+    rampac_top #(.FRAME(FRAME)) dut (.clk(clk), .a(a_c), .aen(aen_c), .memr_n(memr_c), .memw_n(memw_c),
                     .iow_n(iow_c), .resetdrv(rst_c), .d(DC), .sa(sa), .sram_ce_n(ce_n),
                     .sram_oe_n(oe_n), .sram_we_n(we_n), .buf_oe_n(boe_n), .buf_dir(bdir));
 
@@ -169,20 +175,20 @@ module tb_rampac;
             io_write(10'h260, 0, 8'd0);  io_write(10'h261, 0, 8'd1);
             io_write(10'h262, 0, 8'd2);  io_write(10'h263, 0, 8'd111);
             for (b = 0; b < 4; b = b + 1) begin
-                mem_write(20'hE0000 + b*20'h4000, 0, 8'hC0 + b);
-                mem_write(20'hE3FFF + b*20'h4000, 0, 8'hD0 + b);
+                mem_write(FB + b*20'h4000, 0, 8'hC0 + b);
+                mem_write(FB + 20'h3FFF + b*20'h4000, 0, 8'hD0 + b);
             end
             for (b = 0; b < 4; b = b + 1) begin
-                mem_read(20'hE0000 + b*20'h4000, 0, q); expect8(q, 8'hC0 + b, "T5 frame page start");
-                mem_read(20'hE3FFF + b*20'h4000, 0, q); expect8(q, 8'hD0 + b, "T5 frame page end");
+                mem_read(FB + b*20'h4000, 0, q); expect8(q, 8'hC0 + b, "T5 frame page start");
+                mem_read(FB + 20'h3FFF + b*20'h4000, 0, q); expect8(q, 8'hD0 + b, "T5 frame page end");
             end
             io_write(10'h260, 0, 8'd1);                    // page 0 now shows EMS page 1
-            mem_read(20'hE0000, 0, q); expect8(q, 8'hC1, "T5 remap");
+            mem_read(FB, 0, q); expect8(q, 8'hC1, "T5 remap");
             io_write(10'h260, 0, 8'd112);                  // beyond the pool
-            no_answer(20'hE0000, "T5 page 112");
+            no_answer(FB, "T5 page 112");
             io_write(10'h260, 0, 8'h7F);                   // unmapped
-            no_answer(20'hE2000, "T5 unmapped");
-            answers(20'hE4000, "T5 page 1 still mapped");
+            no_answer(FB + 20'h2000, "T5 unmapped");
+            answers(FB + 20'h4000, "T5 page 1 still mapped");
         end
     endtask
 
@@ -193,7 +199,7 @@ module tb_rampac;
         // T1
         test_start;
         no_answer(20'hDC000, "T1 DC000 after reset");
-        no_answer(20'hE0000, "T1 EMS frame after reset");
+        no_answer(FB, "T1 EMS frame after reset");
         answers(20'h80000, "T1 conventional after reset");
         test_end("T1");
 
@@ -268,11 +274,12 @@ module tb_rampac;
             reg [19:0] ad;
             ad = i * 20'h800 + 20'h7FF;                     // last byte of each 2K block
             if (!((ad >= 20'h80000 && ad <= 20'h9FFFF) || (ad >= 20'hDC000 && ad <= 20'hDFFFF) ||
-                  (ad >= 20'hE0000 && ad <= 20'hEFFFF)))
+                  (ad >= FB && ad <= FB + 20'hFFFF)))
                 no_answer(ad, "T8 outside windows");
         end
         no_answer(20'h7FFFF, "T8 7FFFF"); no_answer(20'hA0000, "T8 A0000");
         no_answer(20'hDBFFF, "T8 DBFFF"); no_answer(20'hF0000, "T8 F0000");
+        no_answer(20'hE0000, "T8 E0000 (ROMDOS window)"); no_answer(20'hF8000, "T8 F8000 (BIOS)");
         test_end("T8");
 
         // T9: 10 MHz bus

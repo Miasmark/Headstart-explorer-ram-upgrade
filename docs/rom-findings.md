@@ -1,0 +1,100 @@
+# Motherboard ROMs: ROMDOS and the banked ROM window
+
+Status 2026-11-29. The ROM dumps are **not** stored in this repo (owner uploads stay in
+scratch); this note records findings and quotes only a few instruction lines.
+
+## The chips
+
+| Socket | Board "A" (blue-wire mod) | Board "B" (CADAC PCB1) |
+|---|---|---|
+| IC03 | "XT BIOS © Award" EPROM, label EX105A0 | "XT BIOS © Award" EPROM |
+| IC04 | EX105A1 on OKI 1 Mbit OTP EPROM, two legs lifted and crossed | EX105B-1, Ricoh RP231026E mask ROM, 28 pins |
+| IC05 | EX105A2 on OKI 1 Mbit OTP EPROM, two legs lifted and crossed | EX105B-2, Ricoh RP231026E mask ROM, 28 pins |
+
+- The sockets are 32-pin. The 28-pin mask ROMs sit bottom-aligned, so socket pins
+  1, 2, 31 and 32 are empty. Board B has jumpers JMP1 ("EPROM / MASK"), JMP2 and JMP3
+  next to IC03 to switch the sockets between the two pinouts.
+- On board A, the leg swap adapts 32-pin EPROMs to the mask-ROM wiring: mask-ROM pin 22
+  (A16) sits in socket position 24 (the EPROM's /OE) [owner, from the datasheet].
+- A and B are probably different firmware revisions (EX105A vs EX105B).
+
+## How the mask ROMs were read (XGecu T56)
+
+- Device type **27C512** (28 pins), with the pin check turned off. The contact check
+  flagged most address inputs but passed GND, +5 V, all data pins and /CE, which means
+  the chip is seated correctly [owner's screenshot].
+- In that mode pin 22 (A16 on the mask ROM) is held low, so the read gives the **lower
+  64K** of the 128K chip.
+- The **upper 64K** still needs pin 22 held high (spare socket with pin 22 bent out and
+  wired to pin 28), then a second 27C512 read.
+- Check of the IC05 lower-half dump: no address line aliases (toggling any of A0–A15
+  changes 93–99 % of bytes), the code disassembles cleanly, and the text is intact.
+
+## IC05 (EX105B-2), lower 64K
+
+| Offset | Contents |
+|---|---|
+| 0000 | option-ROM header `55 AA 80` (80h x 512 = 64K), `JMP`, "ROMDOS 1.0" |
+| 0003–03FF | ROMDOS code |
+| 0400–05FF | zero padding |
+| 0600– | ROM-disk sectors (512 bytes each): compressed program files, each behind a "Copyright(C) 1989 Knowledge Dynamics Corp." loader stub: DATEBOOK.EXE at 2000h, FILE.EXE at 9600h, PHONE.EXE at F000h |
+
+These match the GUI applications on the Master Disk (`DATEBOOK.EXP`, `FILE.EXP`,
+`PHONE.EXP`): the Explorer's built-in programs live on this ROM disk ("Using internal
+version" in the GUI's messages).
+
+## What ROMDOS does
+
+- **Init** points INT 19h (bootstrap) at its own handler.
+- **Boot handler:** reads HeadStart CMOS settings through the INT 15h "VT" interface;
+  re-syncs CMOS byte 1 bit 1 (Hercules) with ports 2E8h/25Dh and reboots if they differ;
+  reads the keyboard shift state; CMOS byte 0 bit 0 (toggled by a held shift-type key)
+  picks ROM boot or disk boot.
+- **ROM boot:** hooks INT 13h for **BIOS drive 7Fh**, copies the ROM disk's boot sector
+  to 0:7C00 and jumps into DOS at 0070:0000. Otherwise it tries floppy A:, B: and the
+  hard disk.
+- **Sector read** (the routine at offset 16h, quoted):
+  ```
+  mov  dx, 298h
+  mov  cx, cs:[60Bh]   ; bytes per sector
+  shr  cx, 1
+  cli
+  out  dx, al          ; select ROM bank
+  rep  movsw           ; copy the sector out of the window
+  xor  al, al
+  out  dx, al          ; back to bank 0
+  sti
+  ```
+
+## The banked ROM window (important for the clone)
+
+- **Bank register: I/O port 298h**, bank number in AL; 0 is the normal state.
+- **The window is 128K wide.** A sector's source segment is CS + 60h + 20h x (sector in
+  bank), up to CS + 1FE0h paragraphs.
+- **Bank 0 holds 189 sectors (BDh)**, ending at 18000h, 32K short of the top;
+  **every other bank holds 253 sectors (FDh)**, filling the window.
+- Every bank must carry the same code at offset 0–2Ah, because that routine runs from the
+  window while it switches banks. IC05's lower half starts with the ROMDOS header and
+  code, so it is the start of a bank.
+- Most likely layout [estimate]: the window is **E0000–FFFFF**; in bank 0 the top 32K
+  (F8000–FFFFF) is the BIOS EPROM (IC03). The window cannot start lower: at D0000 it would
+  cover the RAM Pac window at DC000.
+
+**Consequences for the RAM Pac clone:**
+
+- **E0000–FFFFF is not free**: the EMS frame cannot be at E000. The design default is now
+  C000 (C0000–CFFFF), pending the upper-memory survey.
+- Port **298h** is taken.
+- The clone must never answer in E0000–FFFFF; the bench checks this (T8), and the
+  `frame_e` control shows a frame at E000 would be caught.
+
+## To check
+
+- [ ] DEBUG on the running Explorer: `D E000:0` should show `55 AA 80 EB 25 90 0B`
+      "ROMDOS 1.0". If ROMDOS appears at another segment, the window position changes.
+- [ ] Upper 64K of IC05 (pin 22 high), and both halves of IC04 (EX105B-1). Bank 0, with
+      the ROM disk's boot sector at 600h, is probably in IC04.
+- [ ] Which chip and half each bank is, from the dumps (bank 0 = 96K + BIOS?).
+- [ ] The BIOS (IC03): memory sizing to 640K with the pack, port 208h, the INT 15h "VT"
+      table.
+- [ ] The A set (OKI EPROMs) for comparison.

@@ -21,5 +21,6 @@ run main         PASS
 run mut_aen_mem  FAIL -DMUT_AEN_MEM
 run mut_pb_noen  FAIL -DMUT_PB_NOEN
 run mut_conv_wide FAIL -DMUT_CONV_WIDE
+run frame_e      FAIL "-DTB_FRAME=4'hE"
 echo "runs not as expected: $bad"
 [ "$bad" -eq 0 ]

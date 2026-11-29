@@ -84,7 +84,7 @@ P_CONV = { 0, 0, 0, 0, A16, A15, A14 }            ; pages 0–7
 PB     = A19 & A18 & !A17 & A16 & A15 & A14 & R208[7]
 P_PB   = { 0, 0, 0, 1, R208[2], R208[1], R208[0] }  ; pages 8–15
 
-; --- EMS frame (FRAME = A19..A16 of the frame segment, e.g. 1110 for E000) ---
+; --- EMS frame (FRAME = A19..A16 of the frame segment, default 1100 for C000) ---
 EF     = (A19..A16 == FRAME) & EMSEN
 n      = { A15, A14 }                              ; which of the 4 frame pages
 V      = EMS[n] (7 bits, from the page register)
@@ -109,7 +109,8 @@ IO_EMS = !AEN & (A9..A2 == BASE>>2) & !/IOW -> EMS[A1:A0] <= D[6:0]
 RESET  -> R208[7] = 0, all EMS[n] = "unmapped" (e.g. 7Fh)
 ```
 
-- `BASE` defaults to **260h** (Lo-tech layout: 4 registers at 260h–263h).
+- `BASE` defaults to **260h** (Lo-tech layout: 4 registers at 260h–263h). Ports 208h
+  (pack bank) and 298h (Explorer ROM bank) are taken.
 - During an I/O write the data buffer must pass bus → card so the FPGA sees D0–D7:
   enable it (DIR = bus → card) for IO_208 and IO_EMS too.
 - R208 bit 7 is treated as "window enable". The software always writes it as 1, and the
@@ -130,8 +131,11 @@ just sees a harmless memory read.
 ## Choosing the EMS frame
 
 - **Not D0000–DFFFF**: it overlaps the DC000 RAM Pac window.
-- **E0000–EFFFF** is the Lo-tech recommended frame. Use it only if the Explorer has no ROM there.
-- Other candidates: C0000, C8000 (watch for an XTA hard-disk ROM).
+- **Not E0000–EFFFF**: the Explorer's banked ROMDOS window occupies E0000–FFFFF
+  ([rom-findings.md](rom-findings.md)), although E000 is Lo-tech's usual frame.
+- **Default now C0000–CFFFF** (`FRAME = 4'hC`). C8000 may hold an XTA hard-disk ROM;
+  the upper-memory survey decides. A frame that is not 64K-aligned (e.g. C8000–D7FFF)
+  would need the decode widened from A19–A16 to A19–A14.
 - Decide after the upper-memory survey (see [test-checklist.md](test-checklist.md)).
 
 FRAME and BASE are constants in the FPGA image (no jumpers, to save space).

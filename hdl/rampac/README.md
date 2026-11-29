@@ -13,5 +13,6 @@ Target: LCMXO2-2000HC-4TG100C. Design: [docs/sram-ems-design.md](../../docs/sram
 Needs Icarus Verilog 12 for the bench, and `yowasp-yosys` plus `yowasp-nextpnr-machxo2`
 (pip) for the fit: `YOWASP=<venv> sh hdl/rampac/fit.sh <work_dir>`.
 
-Parameters (`FRAME`, `EMSBASE`, `PBPORT`, `EMS_PAGES`) set the EMS frame, the EMS
-register base, the original pack's port and the EMS pool size.
+Parameters (`FRAME`, `EMSBASE`, `PBPORT`, `EMS_PAGES`) set the EMS frame (default C000;
+E000 is the Explorer's ROM window), the EMS register base, the original pack's port and
+the EMS pool size. The bench takes the frame from `-DTB_FRAME=4'hX`.

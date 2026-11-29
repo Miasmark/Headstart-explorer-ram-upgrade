@@ -23,6 +23,7 @@ only practical way to get more of them.
 | SRAM + EMS clone design | Draft — see [docs/sram-ems-design.md](docs/sram-ems-design.md) |
 | Clone FPGA logic | Written and verified in simulation (bench all pass); open-flow fit 53 LUT4 — see [hdl/rampac/](hdl/rampac/) |
 | Other expansion ideas | Sized — see [docs/expansion-options.md](docs/expansion-options.md) |
+| Motherboard ROMs | IC05 lower half read: ROMDOS + ROM disk, banked 128K window via port 298h — see [docs/rom-findings.md](docs/rom-findings.md) |
 | Clone PCB | Not started — waiting on physical measurements |
 
 Next measurements are listed in [docs/test-checklist.md](docs/test-checklist.md).
@@ -39,6 +40,7 @@ docs/
   software-findings.md     what the Explorer system software expects of the pack
   sram-ems-design.md       draft design: SRAM + FPGA clone with LIM EMS (CPLD fallback)
   expansion-options.md     what each further idea would take (ROM, OPL2, RP2350, ISA slot)
+  rom-findings.md          motherboard ROMs: ROMDOS, the banked ROM window, how they were read
   test-checklist.md        continuity / probing / software tests still to do
 hdl/rampac/                FPGA logic for the clone, bench and fit scripts
 data/

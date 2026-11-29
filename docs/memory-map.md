@@ -51,6 +51,13 @@ Test: with the pack **removed**, run `O 208 80` … `O 208 87` in DEBUG and watc
 unknown pins. If they follow the low 3 bits, it is option 1. See
 [test-checklist.md](test-checklist.md).
 
+## Other upper-memory users (from the ROMs)
+
+The Explorer banks its ROM disk (ROMDOS) through a 128K window, most likely
+E0000–FFFFF with the BIOS at F8000–FFFFF in bank 0; bank register at port 298h. See
+[rom-findings.md](rom-findings.md). So the free upper memory is at most C0000–DBFFF,
+minus any option ROM found there.
+
 ## Implications for a larger pack
 
 Bank switching makes a bigger pack attractive: the software already handles banks

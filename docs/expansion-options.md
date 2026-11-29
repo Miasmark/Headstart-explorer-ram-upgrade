@@ -30,8 +30,8 @@ results in `hdl/rampac/runs.log`.
   HDL and in the design docs; the third negative control keeps it caught.
 - Fit (open flow, **LCMXO2-1200HC-4TG100C as a stand-in**: the open flow has no -2000HC
   database): 54 of 1,280 LUT (4%), 92 FF, 45 I/O, internal oscillator at 53.2 MHz
-  (Fmax 134.8 MHz). On the -2000HC that is under 3% of the logic.
-- Address-to-SRAM-page path inside the FPGA: 10.4 ns (nextpnr). With buffers and a
+  (Fmax 134.8–150.6 MHz). On the -2000HC that is under 3% of the logic.
+- Address-to-SRAM-page path inside the FPGA: 10.4–12.0 ns depending on placement (nextpnr). With buffers and a
   45 ns SRAM a read completes in well under 100 ns [estimate], against /MEMR low for
   about 400 ns at 4.77 MHz and about 200 ns at 10 MHz.
 - Not done yet: a Diamond build on the real -2000HC, a pin plan (LPF), and timing with
@@ -91,8 +91,8 @@ before relying on any of this.
 
 | Resource | Explorer / RAM Pac uses | Slot card must avoid |
 |---|---|---|
-| Memory | DC000–DFFFF (pack window), EMS frame (E0000 planned), video, BIOS, any XTA ROM | its option ROM segment |
-| I/O | 208h, EMS registers (260h–263h planned), XTA at 320h–323h (XTA convention), the Explorer's own ports | its base port |
+| Memory | DC000–DFFFF (pack window), E0000–FFFFF (ROMDOS window + BIOS), EMS frame (C0000 planned), video, any XTA ROM | its option ROM segment |
+| I/O | 208h, 298h (ROM bank), EMS registers (260h–263h planned), XTA at 320h–323h (XTA convention), 2E8h/25Dh and the Explorer's other ports | its base port |
 | IRQ / DMA | XTA uses IRQ5 / DMA3 (XTA convention); serial, printer, mouse | NE2000 IRQ, disk IRQ (XT-IDE can poll) |
 | EMS | only one LIM driver can run | use the RAM Pac's EMS (zero wait) **or** the PicoMEM's, not both; never put both on 260h |
 

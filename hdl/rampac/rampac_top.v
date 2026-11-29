@@ -8,7 +8,7 @@
 // Memory map (2 MB SRAM = 128 pages of 16K, P[6:0]):
 //   80000-9FFFF  conventional          pages 0-7     (fixed)
 //   DC000-DFFFF  RAM Pac window        pages 8-15    (bank = port 208h bits 2-0, bit 7 = enable)
-//   EMS frame    4 x 16K, FRAME << 16  pages 16-127  (EMS register value V -> page V+16, V < 112)
+//   EMS frame    4 x 16K at FRAME<<16  pages 16-127  (EMS register value V -> page V+16, V < 112)
 //
 // Memory decode is combinational and ignores AEN (DMA cycles must reach the SRAM).
 // I/O writes are taken synchronously: /IOW, A9-A0, AEN and D are sampled on the
@@ -16,7 +16,9 @@
 `default_nettype none
 
 module rampac_top #(
-    parameter [3:0] FRAME   = 4'hE,      // EMS frame segment E000 (E0000-EFFFF)
+    parameter [3:0] FRAME   = 4'hC,      // EMS frame segment C000 (C0000-CFFFF); E0000-FFFFF is the
+                                         // Explorer's banked ROM window (ROMDOS), so E000 is not free.
+                                         // Final value after the owner's upper-memory survey.
     parameter [9:0] EMSBASE = 10'h260,   // EMS page registers at 260h-263h
     parameter [9:0] PBPORT  = 10'h208,   // original RAM Pac bank register
     parameter [6:0] EMS_PAGES = 7'd112   // EMS pages available (2 MB build)
