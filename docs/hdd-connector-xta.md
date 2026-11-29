@@ -47,6 +47,12 @@ XTA pin = 2 x (25 - pos) + 1
 So the connector looks like **the XTA 40-pin signal layout plus 5 power pins (and their
 5 grounds)**. The drive would get power through the same connector.
 
+## Confirmation from the BIOS
+
+The Explorer BIOS uses port 322h (XT hard-disk controller status, base 320h) and contains
+a Miniscribe low-level formatter for the M8225/M8450 XT-interface drives
+([rom-findings.md](rom-findings.md)). That supports the XTA reading of this connector.
+
 ## Caveats
 
 - XTA pins 21 (AEN), 27 (/DACK3), 29 (DRQ3), 31 (IRQ5) and the data pins 3–17 are

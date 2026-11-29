@@ -142,9 +142,80 @@ was found in the dumps (all files contiguous):
 **Bank order confirmed: IC03 = bank 0, IC04 = bank 1, IC05 = bank 2.** The ROM copies are
 dated 1989-09; the Master Disk v1.12 files are 1990-09 (newer versions on floppy).
 
-Still missing: IC03's upper 64K = bank 0 offsets 10000h–17FFFh (rest of COMMAND.COM,
-CONFIG.SYS, AUTOEXEC.BAT, start of MOUSE.SYS) and **18000h–1FFFFh, the BIOS** (F8000–FFFFF
-if the window is at E0000).
+IC03 upper 64K sha256 `a4e51ff79412563f14ac7718755e87452557ef06733c42eea62b98846beb92e8`
+(an earlier upload of "the upper half" was the lower half again, same hash as the lower
+read: pin 22 had not gone high). Joined 128K sha256
+`cb426943c21953992ed057a06de06248cfe8d885c0e14a53909154b4a23f4d9b`.
+
+ROM-disk boot files:
+
+```
+CONFIG.SYS:   DEVICE=\MOUSE.SYS
+              DEVICE=\PBUFFER.SYS
+              FILES=20
+              SHELL=\LAUNCH.CMD
+AUTOEXEC.BAT: @echo off
+              ver B
+```
+
+## The BIOS (IC03 18000h–1FFFFh = F8000–FFFFF)
+
+- Reset vector at FFFF0: `JMP F000:E05B`, date 09/15/89. Since the BIOS is the top 32K of
+  the bank-0 chip, **the 128K ROM window is E0000–FFFFF** (bank 0: ROMDOS header at E0000,
+  disk to F7FFF, BIOS F8000–FFFFF). This replaces the earlier estimate.
+- "Award 8088/86 Modular BIOS Version 3.0F 12/18/87", "HEADSTART EXPLORER ver. 1.1 -
+  HEADSTART TECHNOLOGIES CO. 1989".
+- F8000–FDFFF holds the HeadStart additions: floppy drive set-up ("INTERNAL/EXTERNAL
+  FLOPPY DRIVE", 1.44 MB question), and a **Miniscribe low-level hard-disk formatter**
+  (M8225 / M8450, native and translate modes): XT-interface (XTA) drives.
+
+### Memory sizing (POST) — what the RAM Pac must satisfy
+
+```
+F643: mov dx, 40h          ; 64K counted
+      mov bx, 1000h        ; first segment probed
+loop: es:[0] = 5A5Ah, compare, stop if different
+      es:[0] = A5A5h, compare (result not checked)
+      dx += 40h, bx += 1000h
+      cmp bh, 0A0h / jne loop   ; stop at A000h
+F678: mov [0413h], dx      ; memory size in KB
+```
+
+- POST probes **the first word of each 64K block**, from 10000h up to 90000h. Without the
+  pack it stops at 80000h (512K); with the pack, 80000h and 90000h answer (640K).
+- A full memory test then writes every word up to that size.
+- The BIOS **never touches port 208h or 298h**: 208h is set by `PBUFFER.SYS` and the GUI,
+  298h by ROMDOS. So the RAM Pac's window state at reset does not matter to the BIOS.
+- NMI handler: the standard XT one (port 62h bit 7 = on-board parity, "ON-BOARD MEMORY
+  BAD"; bit 6 = I/O channel check, "OFF-BOARD MEMORY BAD"). The pack has no parity.
+
+### HeadStart extensions ("VT" interface)
+
+INT 15h AH=C0h at F000:F8B4: `ES = F000`, `BX = E6F5h` (standard configuration table);
+if `DI = 'VT'` (5654h) the BIOS returns `DI = E0C1h`, the start of the "HEADSTART
+EXPLORER" banner (so the callers' `'EX'` check at DI+0Ah hits "EXPLORER"). The word at
+DI−3 (F000:E0BE) points to the far-call table at **F000:F814**:
+
+| Offset | Entry | Use |
+|---|---|---|
+| +00 | F000:E826 | ? |
+| +04 | F000:C52B | ? |
+| +08 | F000:99A1 | read a HeadStart setting (AH = index → BP) |
+| +0C | F000:B85E | write a HeadStart setting (AH = index, BP = value) |
+| +10 / +14 / +18 | F000:B6FD / B76B / B7AC | video |
+
+### I/O ports the BIOS uses (outside the standard PC set)
+
+| Port(s) | Use |
+|---|---|
+| 213h | written 0 at POST (IBM expansion-unit port, standard Award code) |
+| 24Fh, 25Ch/25Dh, 2C0h, 2E8h | HeadStart hardware (video mode / switches; ROMDOS reads 2E8h then 25Dh) |
+| 29Eh/29Fh | index/data pair returning 4-bit values: probably a 4-bit RTC chip [estimate] |
+| 300h | used in a POST/diagnostic path |
+| 322h | XT hard-disk controller (base 320h) — consistent with XTA |
+| 201h | joystick |
+
+## What ROMDOS does
 
 ## What ROMDOS does
 
@@ -179,9 +250,8 @@ if the window is at E0000).
 - Every bank must carry the same code at offset 0–2Ah, because that routine runs from the
   window while it switches banks. IC05's lower half starts with the ROMDOS header and
   code, so it is the start of a bank.
-- Most likely layout [estimate]: the window is **E0000–FFFFF**; in bank 0 the top 32K
-  (F8000–FFFFF) is the BIOS EPROM (IC03). The window cannot start lower: at D0000 it would
-  cover the RAM Pac window at DC000.
+- Layout (confirmed by the BIOS dump): the window is **E0000–FFFFF**; in bank 0 the top
+  32K (F8000–FFFFF) is the BIOS, inside the same mask ROM (IC03, EX105B-0).
 
 **Consequences for the RAM Pac clone:**
 
@@ -199,8 +269,7 @@ if the window is at E0000).
 - [x] IC04 lower half: a middle bank, not bank 0.
 - [x] IC04 upper half (whole chip read).
 - [x] IC03 lower half: bank 0 confirmed (it is a mask ROM, EX105B-0).
-- [ ] IC03 upper half (pin 22 high): rest of bank 0 and the BIOS.
+- [x] IC03 upper half: rest of bank 0 and the BIOS.
 - [x] Bank order IC03 = 0, IC04 = 1, IC05 = 2, confirmed from the FAT.
-- [ ] The BIOS (IC03): memory sizing to 640K with the pack, port 208h, the INT 15h "VT"
-      table.
+- [x] The BIOS: memory sizing, ports 208h/298h (not used by the BIOS), the "VT" table.
 - [ ] The A set (OKI EPROMs) for comparison.

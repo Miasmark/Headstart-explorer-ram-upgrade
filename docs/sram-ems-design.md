@@ -49,8 +49,9 @@ in either.
 
 ## Startup timing (important)
 
-The BIOS sizes conventional memory at power-on. If the FPGA is still configuring, the
-BIOS sees no RAM at 80000–9FFFF and reports 512K.
+The BIOS sizes conventional memory at power-on by probing the first word of each 64K
+block (80000h and 90000h for the pack; [rom-findings.md](rom-findings.md)). If the FPGA is
+still configuring, the BIOS sees no RAM there and reports 512K.
 
 - MachXO2: configures from internal flash in about a millisecond (instant-on).
 - GW1N-9: 178 ms at the default 2.5 MHz loading rate, about 14–17 ms at 25–40 MHz

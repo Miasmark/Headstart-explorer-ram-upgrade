@@ -92,7 +92,7 @@ before relying on any of this.
 | Resource | Explorer / RAM Pac uses | Slot card must avoid |
 |---|---|---|
 | Memory | DC000–DFFFF (pack window), E0000–FFFFF (ROMDOS window + BIOS), EMS frame (C0000 planned), video, any XTA ROM | its option ROM segment |
-| I/O | 208h, 298h (ROM bank), EMS registers (260h–263h planned), XTA at 320h–323h (XTA convention), 2E8h/25Dh and the Explorer's other ports | its base port |
+| I/O | 208h, 298h (ROM bank), 29Eh/29Fh, 24Fh, 25Ch/25Dh, 2C0h, 2E8h, 213h, 300h (BIOS diagnostic path), XT hard disk 320h–323h (BIOS uses 322h), EMS registers (260h–263h planned) | its base port — avoid 300h, the usual XT-IDE default |
 | IRQ / DMA | XTA uses IRQ5 / DMA3 (XTA convention); serial, printer, mouse | NE2000 IRQ, disk IRQ (XT-IDE can poll) |
 | EMS | only one LIM driver can run | use the RAM Pac's EMS (zero wait) **or** the PicoMEM's, not both; never put both on 260h |
 

@@ -53,8 +53,9 @@ unknown pins. If they follow the low 3 bits, it is option 1. See
 
 ## Other upper-memory users (from the ROMs)
 
-The Explorer banks its ROM disk (ROMDOS) through a 128K window, most likely
-E0000–FFFFF with the BIOS at F8000–FFFFF in bank 0; bank register at port 298h. See
+The Explorer banks its ROM disk (ROMDOS) through a 128K window at E0000–FFFFF
+(confirmed by the BIOS dump), with the BIOS at F8000–FFFFF in bank 0; bank register at
+port 298h. POST sizes memory by probing the first word of each 64K block up to 9xxxx. See
 [rom-findings.md](rom-findings.md). So the free upper memory is at most C0000–DBFFF,
 minus any option ROM found there.
 
