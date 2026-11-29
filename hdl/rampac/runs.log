@@ -1,0 +1,18 @@
+# hdl/rampac runs, 2026-11-29 (Icarus Verilog 12.0)
+## sh hdl/rampac/run.sh
+main: RESULT PASS (want PASS) -> as expected | T1 PASS T2 PASS T3 PASS T4 PASS T5 PASS T6 PASS T7 PASS T8 PASS T9 PASS 
+mut_aen_mem: RESULT FAIL (want FAIL) -> as expected | T1 PASS T2 PASS T3 PASS T4 PASS T5 PASS T6 FAIL T7 PASS T8 PASS T9 PASS 
+mut_pb_noen: RESULT FAIL (want FAIL) -> as expected | T1 FAIL T2 PASS T3 PASS T4 PASS T5 PASS T6 PASS T7 PASS T8 PASS T9 PASS 
+mut_conv_wide: RESULT FAIL (want FAIL) -> as expected | T1 PASS T2 PASS T3 PASS T4 PASS T5 PASS T6 PASS T7 PASS T8 FAIL T9 PASS 
+runs not as expected: 0
+
+## YOWASP=<venv> sh hdl/rampac/fit.sh <work>  (LCMXO2-1200HC-4TG100C stand-in, unconstrained pins)
+       53   LUT4
+        1   OSCH
+       92   TRELLIS_FF
+	          TRELLIS_FF:      92/   1280     7%
+	          TRELLIS_IO:      45/    108    41%
+	        TRELLIS_COMB:      54/   1280     4%
+	               DP8KC:       0/      7     0%
+Max frequency for clock 'clk$glb_clk': 134.84 MHz (PASS at 53.20 MHz)
+Pin-to-pin (address in -> SRAM page out), inside the FPGA: 1.98 ns logic + 8.46 ns routing = 10.44 ns (nextpnr async path report)

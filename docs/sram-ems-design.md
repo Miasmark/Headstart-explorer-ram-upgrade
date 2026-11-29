@@ -77,7 +77,7 @@ buffered bus, A14–A20 from the FPGA).
 
 ```
 ; --- conventional 80000–9FFFF ---
-CONV   = A19 & !A18
+CONV   = A19 & !A18 & !A17
 P_CONV = { 0, 0, 0, 0, A16, A15, A14 }            ; pages 0–7
 
 ; --- original RAM Pac window DC000–DFFFF ---

@@ -28,7 +28,7 @@ pack address = { bank[2:0], A13..A0 }   (17 bits = 128K)
 Conventional half (80000–9FFFF):
 
 ```
-80000–9FFFF  ->  A19=1 A18=0
+80000–9FFFF  ->  A19=1 A18=0 A17=0
 pack address = { A16..A0 }              (17 bits = 128K)
 ```
 
