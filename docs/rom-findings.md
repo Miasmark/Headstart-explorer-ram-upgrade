@@ -84,6 +84,25 @@ sha256 `19759716ac24cd370328716d26f456e98ba11936f70887bfa1508e37ec990d63`.
   [estimate]: a 128K EPROM holding the ROMDOS header plus 189 disk sectors (96K) and the
   Award BIOS in its top 32K (F8000–FFFFF), which is exactly bank 0's 189-sector limit.
 
+## IC04 (EX105B-1), whole chip
+
+| File | sha256 |
+|---|---|
+| upper 64K | `316f563b04350bf297e56667b752525cbd2db176fea269d7a860278a40d8ea6b` |
+| joined 128K | `e7adc9638723a7c13badc00119a52efd5e9252774b9cc66e1d3b184baf302495` |
+
+| Program | ROM range | Compressed | Master Disk file | Ratio |
+|---|---|---|---|---|
+| boot files: `MOUSE.SYS`, `PBUFFER.SYS`, `LAUNCH.CMD` | about 0400h–23FFh | | | |
+| `X.EXE` (name in its loader) | 2400h–115FFh (across the join) | about 61K | probably `TOOLKIT.CMD`, 81,266 [estimate] | 0.75 |
+| BB | 11600h–16DFFh | about 22.5K | `BB.EXP` 29,660 | 0.76 |
+| NAVIGATE | 16E00h–1B7FFh | about 18.5K | `NAVIGATE.EXP` 24,722 | 0.75 |
+| CALC | 1B800h–1EBFFh | about 13K | `CALC.EXP` 16,018 | 0.81 |
+| CONTROL | 1EC00h–1FFFFh, **continued in IC05 600h–1DFFh** | about 5K + 6K | `CONTROL.EXP` 12,954 | about 0.85 |
+
+- IC04 is full to its last byte; CONTROL runs on into IC05, whose disk area starts with no
+  file header and has DATEBOOK at 1E00h. That supports **IC04 = bank 1, IC05 = bank 2**.
+
 ## What ROMDOS does
 
 - **Init** points INT 19h (bootstrap) at its own handler.
@@ -135,7 +154,7 @@ sha256 `19759716ac24cd370328716d26f456e98ba11936f70887bfa1508e37ec990d63`.
       "ROMDOS 1.0". If ROMDOS appears at another segment, the window position changes.
 - [x] Upper 64K of IC05 (pin 22 high).
 - [x] IC04 lower half: a middle bank, not bank 0.
-- [ ] IC04 upper half.
+- [x] IC04 upper half (whole chip read).
 - [ ] IC03 read as its own EPROM type (check the part under the label): expected bank 0
       (ROMDOS header, boot sector at 600h, DOS files) plus the BIOS in its top 32K.
 - [ ] Confirm the bank order (IC03 = 0, IC04 = 1, IC05 = 2) from the boot sector and FAT.
