@@ -23,7 +23,7 @@ only practical way to get more of them.
 | SRAM + EMS clone design | Draft — see [docs/sram-ems-design.md](docs/sram-ems-design.md) |
 | Clone FPGA logic | Written and verified in simulation (bench all pass); open-flow fit 53 LUT4 — see [hdl/rampac/](hdl/rampac/) |
 | Other expansion ideas | Sized — see [docs/expansion-options.md](docs/expansion-options.md) |
-| Motherboard ROMs | IC04 and IC05 read in full: ROMDOS + ROM disk banks 1–2 (GUI apps), banked 128K window via port 298h; IC03 (bank 0 + BIOS) next — see [docs/rom-findings.md](docs/rom-findings.md) |
+| Motherboard ROMs | ROM disk mapped completely (3 banks, 670 sectors, MS-DOS 3.31 + GUI); banked 128K window via port 298h; IC03 upper half (BIOS) next — see [docs/rom-findings.md](docs/rom-findings.md) |
 | Clone PCB | Not started — waiting on physical measurements |
 
 Next measurements are listed in [docs/test-checklist.md](docs/test-checklist.md).

@@ -7,7 +7,7 @@ scratch); this note records findings and quotes only a few instruction lines.
 
 | Socket | Board "A" (blue-wire mod) | Board "B" (CADAC PCB1) |
 |---|---|---|
-| IC03 | "XT BIOS © Award" EPROM, label EX105A0 | "XT BIOS © Award" EPROM |
+| IC03 | "XT BIOS © Award" EPROM, label EX105A0 | **mask ROM EX105B-0** under an "XT BIOS © Award" label |
 | IC04 | EX105A1 on OKI 1 Mbit OTP EPROM, two legs lifted and crossed | EX105B-1, Ricoh RP231026E mask ROM, 28 pins |
 | IC05 | EX105A2 on OKI 1 Mbit OTP EPROM, two legs lifted and crossed | EX105B-2, Ricoh RP231026E mask ROM, 28 pins |
 
@@ -103,6 +103,49 @@ sha256 `19759716ac24cd370328716d26f456e98ba11936f70887bfa1508e37ec990d63`.
 - IC04 is full to its last byte; CONTROL runs on into IC05, whose disk area starts with no
   file header and has DATEBOOK at 1E00h. That supports **IC04 = bank 1, IC05 = bank 2**.
 
+## IC03 (EX105B-0): bank 0 — the ROM disk confirmed
+
+IC03 on board B is also a mask ROM (EX105B-0 under the "XT BIOS" label), read the same way.
+Lower 64K sha256 `20196e518b71e32be17b5a598e14cf5535bf717d3f3b46bc42803a5019997b5d`.
+
+- Offsets 0–3FFh: the same ROMDOS header and code, except the word at 14h (00A5h in
+  bank 0, 0000h in banks 1 and 2; the INT 13h code compares the bank number with it).
+- 600h: boot sector "IBM  3.3": 512 bytes/sector, 1 sector/cluster, 1 reserved, 2 FATs of
+  3 sectors, 32 root entries, **670 sectors**, media FEh, 8 sectors/track, 1 head.
+  Volume label "EXPLORER I". DOS is MS-DOS 3.31.
+- 670 = 189 (bank 0) + 253 (bank 1) + 228 (bank 2); bank 2 then ends at 1CE00h, matching
+  the end of IC05's data.
+
+Every file of the root directory, mapped through the FAT and the bank rule, lands where it
+was found in the dumps (all files contiguous):
+
+| File | Size | Date | Bank:offset |
+|---|---|---|---|
+| IO.SYS | 23,095 | 1989-06-20 | 0:01800–073FF |
+| MSDOS.SYS | 30,672 | 1989-06-11 | 0:07400–0EBFF |
+| COMMAND.COM | 25,276 | 1989-06-01 | 0:0EC00–14FFF |
+| CONFIG.SYS | 256 | 1989-09-19 | 0:15000 |
+| AUTOEXEC.BAT | 20 | 1989-09-24 | 0:15200 |
+| MOUSE.SYS | 14,511 | 1989-08-09 | 0:15400 – 1:013FF |
+| PBUFFER.SYS | 825 | 1989-09-24 | 1:01400 |
+| LAUNCH.CMD | 2,632 | 1989-09-24 | 1:01800 |
+| TOOLKIT.CMD | 61,746 | 1989-09-24 | 1:02400–115FF (loader name `X.EXE`) |
+| BB.EXP | 22,207 | 1989-09-24 | 1:11600–16DFF |
+| NAVIGATE.EXP | 18,931 | 1989-09-24 | 1:16E00–1B7FF |
+| CALC.EXP | 12,931 | 1989-09-24 | 1:1B800–1EBFF |
+| CONTROL.EXP | 11,080 | 1989-09-24 | 1:1EC00 – 2:01DFF |
+| DATEBOOK.EXP | 29,791 | 1989-09-24 | 2:01E00–093FF |
+| FILE.EXP | 22,953 | 1989-09-24 | 2:09400–0EDFF |
+| PHONE.EXP | 16,619 | 1989-09-24 | 2:0EE00–12FFF |
+| WORD.EXP | 40,374 | 1989-09-24 | 2:13000–1CDFF |
+
+**Bank order confirmed: IC03 = bank 0, IC04 = bank 1, IC05 = bank 2.** The ROM copies are
+dated 1989-09; the Master Disk v1.12 files are 1990-09 (newer versions on floppy).
+
+Still missing: IC03's upper 64K = bank 0 offsets 10000h–17FFFh (rest of COMMAND.COM,
+CONFIG.SYS, AUTOEXEC.BAT, start of MOUSE.SYS) and **18000h–1FFFFh, the BIOS** (F8000–FFFFF
+if the window is at E0000).
+
 ## What ROMDOS does
 
 - **Init** points INT 19h (bootstrap) at its own handler.
@@ -155,9 +198,9 @@ sha256 `19759716ac24cd370328716d26f456e98ba11936f70887bfa1508e37ec990d63`.
 - [x] Upper 64K of IC05 (pin 22 high).
 - [x] IC04 lower half: a middle bank, not bank 0.
 - [x] IC04 upper half (whole chip read).
-- [ ] IC03 read as its own EPROM type (check the part under the label): expected bank 0
-      (ROMDOS header, boot sector at 600h, DOS files) plus the BIOS in its top 32K.
-- [ ] Confirm the bank order (IC03 = 0, IC04 = 1, IC05 = 2) from the boot sector and FAT.
+- [x] IC03 lower half: bank 0 confirmed (it is a mask ROM, EX105B-0).
+- [ ] IC03 upper half (pin 22 high): rest of bank 0 and the BIOS.
+- [x] Bank order IC03 = 0, IC04 = 1, IC05 = 2, confirmed from the FAT.
 - [ ] The BIOS (IC03): memory sizing to 640K with the pack, port 208h, the INT 15h "VT"
       table.
 - [ ] The A set (OKI EPROMs) for comparison.
