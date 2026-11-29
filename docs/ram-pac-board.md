@@ -9,7 +9,7 @@ side near the edge connector (partly legible: `P/N 9916504200`-ish — needs con
 |---|---|---|
 | U1, U2 | Samsung KM44C256AP-10 | 256K x 4 DRAM, 100 ns, 20-pin DIP. Two chips = 256K x 8 = 256 KB. 9 multiplexed address pins (18 address bits). |
 | U3 | GoldStar GD74LS245 | 8-bit bidirectional data buffer between the card and D0–D7. |
-| U4 | GoldStar GD74LS240 | Inverting octal buffer — probably buffers incoming address and/or control lines. |
+| U4 | GoldStar GD74LS240 | Inverting octal buffer for the motherboard's extra signals: B16 -> 1A1, B11 -> 1A2 (out pin 16 -> RP3 3–4 -> DRAM pin 17 = /CAS), B17 -> 2A3 [owner, 2026-11-29]. |
 | U5 | 20-pin DIP under a "RAM PACK" label | Almost certainly a PAL (16L8 / 16R4 / 16R6 / 16R8) or GAL16V8. Likely: address decode, RAS/CAS generation, '245 enable/direction, possibly address remapping (see [memory-map.md](memory-map.md)). |
 | U6, U7, U8 | GoldStar GD74LS158 | Quad 2:1 multiplexers (inverting). Switch row/column halves of the address onto the DRAM address pins. 3 x 4 = 12 channels; 256K x 4 DRAM needs only 9. |
 | U9 | GoldStar GD74LS74A | Dual D flip-flop — probably the RAS → mux-select → CAS timing chain, clocked from CLK. |

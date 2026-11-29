@@ -42,7 +42,7 @@ Row A is ISA A2–A26 in order.
 | Pin | Card connection | Meaning |
 |---|---|---|
 | B10 | U7 (second 74LS158) pin 13 = input **4B** of multiplexer 4 [owner, 2026-11-29] | an address bit from the motherboard into the DRAM row/column multiplexing: most likely a bank bit for the DC000 window, which points to the motherboard holding the port 208h register |
-| B11 | U4 (74LS240) pin 4 = input **1A2**; inverted output on pin 16 (1Y2) -> **RP3 pin 3** (33 Ω, pair 3–4) [owner, 2026-11-29] | a motherboard signal, inverted, then through a series resistor toward the DRAMs: probably drives a DRAM pin directly (strobe or address); where RP3 pin 4 goes is still to trace |
+| B11 | U4 (74LS240) pin 4 = input **1A2**; inverted output on pin 16 (1Y2) -> **RP3 pin 3**, out on RP3 pin 4 (33 Ω, pair 3–4) -> **pin 17 of U1 and U2** [owner, 2026-11-29] | **/CAS of both DRAMs** (KM44C256 pin 17 = /CAS, to confirm in the datasheet): the motherboard drives the pack's column strobe |
 | B12 | not connected on the RAM Pac [owner, 2026-11-29] | unused by the pack; the clone leaves it open |
 | B14 | not connected on the RAM Pac [owner, 2026-11-29] | unused by the pack; the clone leaves it open |
 | B15 | U5 (the PAL) pin 13 [owner, 2026-11-29] | a PAL I/O pin: an input from the motherboard (16L8/16R4/GAL) or an output to it (combinational, or registered on a 16R6/16R8). Direction to settle: with the pack out, does the motherboard drive B15? |
@@ -53,15 +53,25 @@ Row A is ISA A2–A26 in order.
 74LS240 pins: group 1 enable /1G = 1, inputs 2/4/6/8 -> outputs 18/16/14/12; group 2 enable
 /2G = 19, inputs 11/13/15/17 -> outputs 9/7/5/3; GND 10, VCC 20.
 
-**All eight unknown pins are now traced on the card side.** Working interpretation
-[estimate]: U7 is not a row/column multiplexer but a *substitution* multiplexer. Its A
-inputs carry CPU address lines; its B inputs carry motherboard-supplied bits (B10 on 4B,
-probably the U4 outputs on the others); B18, driven by the motherboard, selects B when
-the motherboard decodes an access to the DC000 window. The bank bits then replace
-A14–A16 in the pack's DRAM address. That would put the port 208h register and the
-window decode on the motherboard (74LS173 and "PAL-V1.00" near the connector), with the
-pack only following. The clone's own 208h latch and DC000 decode give the same behaviour
-without these pins.
+**All eight unknown pins are now traced on the card side.**
+
+Working interpretation [estimate], revised after the B11 -> /CAS trace: the motherboard's
+memory controller (most likely the Acer M1101 chipset) generates the pack's **DRAM
+timing**. B11 is the pack's /CAS (inverted on the card by U4). B16 and B17, the other two
+U4 inputs, are then likely /RAS (or /WE, /OE). B18, on U7's SELECT, is likely the
+controller's row/column switch. The pack would then be an extension of the motherboard's
+DRAM array (muxes, buffers, two DRAMs), refreshed by the chipset, with the port 208h
+register and the window decode on the motherboard. An alternative reading of U7 (a bank
+*substitution* multiplexer whose B inputs come from the connector) is still open until
+U7's A and B inputs are traced.
+
+Clone impact: none for the SRAM clone, which decodes everything from the bus and has no
+DRAM timing to follow: B10, B11, B16, B17 and B18 stay unconnected. **B15** must still be
+settled: if it is an output the motherboard expects from the pack, the clone must drive it.
+A faithful DRAM copy would have to pass these strobes through as the original does.
+
+Predictions to check: U4 pins 18 (B16) and 5 (B17) through RP pairs to DRAM pin 4 (/RAS),
+3 (/WE) or 16 (/OE); U7's A and B inputs carry low/high CPU address bits (row/column pairs).
 
 74LS158 pins: 1 = SELECT, 2/3 -> 4 (1A/1B -> 1Y), 5/6 -> 7, 11/10 -> 9, 14/13 -> 12,
 15 = /G, 8 = GND, 16 = VCC.

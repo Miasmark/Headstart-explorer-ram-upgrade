@@ -44,7 +44,10 @@ in either.
 - **Buffers in 20-pin TSSOP** (6.5 x 4.4 mm each) as on the 7800 cart. Two 74LVC16244
   (TSSOP-48) are an alternative if routing works out smaller.
 - Unused connector signals: /IOR (registers are write-only), /DACK0 (no refresh),
-  IOCHRDY (no wait states), CLK, and the 8 unknown pins. Route the unknown pins to spare
+  IOCHRDY (no wait states), CLK, and the motherboard's DRAM-timing pins (B10, B11 = the
+  pack's /CAS, B16, B17, B18; B12 and B14 are unused on the original too). **B15** (the
+  original's PAL pin 13) is still open: if it is an output the motherboard expects, the
+  clone must drive it. Route the unknown pins to spare
   FPGA inputs through a buffer if space allows, in case they turn out to be useful.
 
 ## Startup timing (important)
