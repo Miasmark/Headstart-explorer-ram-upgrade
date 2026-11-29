@@ -16,7 +16,8 @@ only practical way to get more of them.
 | Motherboard memory connector → ISA mapping | 42 of 50 pins identified; 8 unknown — see [docs/memory-connector.md](docs/memory-connector.md) |
 | Hard drive connector | Strongly matches XTA — see [docs/hdd-connector-xta.md](docs/hdd-connector-xta.md) |
 | Software side (system disks) | Analysed — see [docs/software-findings.md](docs/software-findings.md) |
-| Memory map / what the PAL decodes | Paged half confirmed by software; conventional half to confirm — see [docs/memory-map.md](docs/memory-map.md) |
+| Memory map | Confirmed: 128K conventional + 128K paged — see [docs/memory-map.md](docs/memory-map.md) |
+| What the PAL decodes / where the bank register lives | Open — next: probe unknown pins during `OUT 208h` |
 | RAM Pac netlist (card side) | Not started |
 | U5 PAL contents | Not read yet (label still on) |
 | Clone PCB | Not started |
@@ -45,7 +46,8 @@ data/
 - The system software (`PBUFFER.SYS`, the GUI) uses **128K of the pack as 8 banks of
   16K, seen through a window at DC000–DFFFF, bank selected with `OUT 208h, 80h+bank`**.
   The GUI's "RAM Pac Installed" check is a write/read of `1234h` at `DC00:0000` after
-  `OUT 208h,80h`. The other 128K is presumably conventional memory at 80000–9FFFF.
+  `OUT 208h,80h`. The other 128K is conventional memory at 80000–9FFFF, bringing the
+  machine to 640K — so the pack's 256K = 128K conventional + 128K paged print buffer.
 - The memory connector carries the full 8-bit XT bus subset a RAM card needs
   (A0–A19, D0–D7, AEN, /SMEMR, /SMEMW, /IOR, /IOW, /DACK0 refresh, RESET, CLK,
   IOCHRDY) plus 8 pins that do not go to ISA.

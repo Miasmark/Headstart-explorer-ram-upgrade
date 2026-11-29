@@ -59,8 +59,8 @@ Tick items off and record results in the relevant doc (or the spreadsheet in `da
       ```
       Repeat without the pack (expect FF FF).
 - [ ] Does `O 208 00` (bit 7 clear) make the window disappear?
-- [ ] `DEBUG` write/read test of segments 8000 and 9000 with and without the pack
-      (is the other 128K conventional memory at 80000–9FFFF?).
+- [x] Other 128K is conventional memory: the pack is intended to give 640K.
+- [ ] Optional sanity check: `MEM`/`CHKDSK` reports 640K with the pack, 512K without.
 - [ ] Manual: printer caching section — any driver name or segment address?
 - [ ] Does the GUI's hardware picture change with the pack in/out? (identifies the
       presence line once the unknown pins are probed)

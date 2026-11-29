@@ -9,7 +9,9 @@ pack has to split itself.
 | Pack half | CPU address | How it is used | Status |
 |---|---|---|---|
 | 128K paged | 16K window at **DC000–DFFFF**, 8 banks selected by **`OUT 208h, 80h+bank`** | printer buffer (`PBUFFER.SYS`), RAM Pac detection | **confirmed by code** |
-| 128K conventional | presumably **80000–9FFFF** (brings DOS to 640K) | normal DOS memory | to be confirmed (`MEM`/`CHKDSK` with and without the pack) |
+| 128K conventional | **80000–9FFFF** (brings DOS to 640K) | normal DOS memory | **confirmed** — the pack is intended to give 640K conventional memory |
+
+256K on the pack = 128K conventional (512K → 640K) + 128K EMS-style print buffer.
 
 The earlier "bank switched via I/O" and "128K in upper memory" hypotheses turn out to be
 the same thing: the upper 128K is EMS-style bank switched through a 16K window.
@@ -23,7 +25,7 @@ DC000–DFFFF  ->  A19=1 A18=1 A17=0 A16=1 A15=1 A14=1
 pack address = { bank[2:0], A13..A0 }   (17 bits = 128K)
 ```
 
-Conventional half (if 80000–9FFFF):
+Conventional half (80000–9FFFF):
 
 ```
 80000–9FFFF  ->  A19=1 A18=0

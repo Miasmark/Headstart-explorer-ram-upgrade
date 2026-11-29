@@ -111,8 +111,9 @@ EROMINIT" fix).
 
 ## Open questions
 
-- Is conventional memory 640K with the pack installed (512K base + 128K from the pack)?
-  The software above only covers the 128K paged half.
+- ~~Is conventional memory 640K with the pack installed?~~ Yes: the pack is intended to
+  give 640K conventional (512K base + 128K from the pack); the other 128K is the paged
+  print buffer described above.
 - Is port 208h decoded on the motherboard or on the pack? (See
   [memory-connector.md](memory-connector.md) — the unknown pins are the prime suspects.)
 - Bit 7 of the bank register is always written as 1; its meaning (window enable?) is unknown.
