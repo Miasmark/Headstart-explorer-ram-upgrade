@@ -42,7 +42,7 @@ Row A is ISA A2–A26 in order.
 | Pin | Card connection | Meaning |
 |---|---|---|
 | B10 | U7 (second 74LS158) pin 13 = input **4B** of multiplexer 4 [owner, 2026-11-29] | an address bit from the motherboard into the DRAM row/column multiplexing: most likely a bank bit for the DC000 window, which points to the motherboard holding the port 208h register |
-| B11 | U4 (74LS240) pin 4 = input **1A2**; inverted output on pin 16 (1Y2) -> **RP3** (33 Ω series pack, DRA330J8) [owner, 2026-11-29] | a motherboard signal, inverted, then through a series resistor toward the DRAMs: probably drives a DRAM pin directly (strobe or address); the RP3 pin and the DRAM pin at the far end still to trace |
+| B11 | U4 (74LS240) pin 4 = input **1A2**; inverted output on pin 16 (1Y2) -> **RP3 pin 3** (33 Ω, pair 3–4) [owner, 2026-11-29] | a motherboard signal, inverted, then through a series resistor toward the DRAMs: probably drives a DRAM pin directly (strobe or address); where RP3 pin 4 goes is still to trace |
 | B12 | not connected on the RAM Pac [owner, 2026-11-29] | unused by the pack; the clone leaves it open |
 | B14 | not connected on the RAM Pac [owner, 2026-11-29] | unused by the pack; the clone leaves it open |
 | B15 | U5 (the PAL) pin 13 [owner, 2026-11-29] | a PAL I/O pin: an input from the motherboard (16L8/16R4/GAL) or an output to it (combinational, or registered on a 16R6/16R8). Direction to settle: with the pack out, does the motherboard drive B15? |
