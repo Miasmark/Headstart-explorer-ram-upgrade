@@ -169,6 +169,17 @@ AUTOEXEC.BAT: @echo off
   FLOPPY DRIVE", 1.44 MB question), and a **Miniscribe low-level hard-disk formatter**
   (M8225 / M8450, native and translate modes): XT-interface (XTA) drives.
 
+### Floppy support
+
+- The BIOS reads the **disk-change line**: F000:8B52 reads port 3F7h (controller input
+  register), keeps bit 7 and inverts it — the AT/PS/2 style change line on drive pin 34,
+  as standard 3.5-inch drives provide. A plain XT BIOS has no such support.
+- It also writes the data-rate register (3F7h) and keeps the AT-style diskette state in
+  40:8B / 40:8F, consistent with the "HIGH CAPACITY (1.44Mbyte) 3.5" DRIVE?" set-up question.
+- NAVIGATE v1.12's new diskette-reset code targets **drive B:** only
+  ([rom-replacement.md](rom-replacement.md)): consistent with the internal drive (A:)
+  reporting changes and an external drive (typically 5.25-inch) not doing so [estimate].
+
 ### Memory sizing (POST) — what the RAM Pac must satisfy
 
 ```
