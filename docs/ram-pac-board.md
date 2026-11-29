@@ -39,7 +39,25 @@ Date codes: logic 8930 / 8935, DRAM "943" → built around late 1989.
   parting line, so its edges must stay clear.
 - Best way to get the outline: a flatbed scan of the bare board (both sides, 300–600 dpi,
   ruler on the glass), scale checked against the 2.54 mm finger pitch.
-- Still needed for a PCB outline: which corner the cut-out is in (measured from the finger
+- **Draft outline from a photo** (solder side, 2026-11-29): [img/pcb-outline-draft.svg](img/pcb-outline-draft.svg).
+  Scale from the finger pitch (61.4 mm measured over 24 pitches vs 60.96 mm: <1 % along
+  the fingers); across the board the photo is foreshortened (height 49.5 vs the owner's
+  about 54 mm). Coordinates in mm, origin bottom-left, y up, as photographed:
+
+  | Point | x, y |
+  |---|---|
+  | bottom-left corner | 0, 0 |
+  | left edge top (cut-out starts) | 1.6, 36.9 |
+  | cut-out inner corner | 23.5, 38.4 |
+  | top of the diagonal | 30.0, 49.5 |
+  | top edge, before a small step | 85.3, 48.8 |
+  | small step down / end | 85.9, 45.2 / 98.2, 44.9 |
+  | top-right / bottom-right corners | 99.2, 44.1 / 99.8, 0 |
+  | holes (rim about 4.6 mm, may include the shell boss) | (6.1, 4.8), (34.2, 42.8), (93.1, 3.7) |
+  | fingers: 25 at 2.54 mm, first / last centre | x = 27.1 / 88.1 |
+
+  On the component side the outline is mirrored.
+- Still needed for a PCB outline (calipers): which corner the cut-out is in (measured from the finger
   edge), the three mounting holes (positions, diameters), finger offset and length, board
   thickness, and where the shell is deepest.
 
