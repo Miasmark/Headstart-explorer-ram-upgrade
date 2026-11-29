@@ -200,7 +200,7 @@ def build(banks_in, files_dir, man, total=None):
     banks[0][BIOS_OFF:] = banks_in[0][BIOS_OFF:]
     banks[0][CKSUM_BYTE] = 0
     banks[0][CKSUM_BYTE] = (-sum(banks[0][:0x10000])) & 0xFF
-    return [bytes(b) for b in banks], bytes(disk[:total * SEC]), total
+    return [bytes(b) for b in banks], bytes(disk[:total * SEC]), (total, used)
 
 
 def verify(banks, files_dir, man):
@@ -232,7 +232,7 @@ def verify(banks, files_dir, man):
 def cmd_build(a):
     banks_in = read_dumps([a.ic03, a.ic04, a.ic05])
     man = json.load(open(a.manifest))
-    banks, disk, total = build(banks_in, a.files, man, a.total)
+    banks, disk, (total, used) = build(banks_in, a.files, man, a.total)
     if verify(banks, a.files, man):
         sys.exit("verification failed")
     os.makedirs(a.out, exist_ok=True)
@@ -241,9 +241,8 @@ def cmd_build(a):
     flash = b"\xFF" * BANK_SIZE + banks[2] + banks[1] + banks[0]
     open(os.path.join(a.out, "SST39SF040_miniboard.bin"), "wb").write(flash)
     open(os.path.join(a.out, "romdisk.img"), "wb").write(disk)
-    free = CAPACITY - total
-    print(f"built: {total} of {CAPACITY} sectors used ({free} free, {free * SEC} bytes); "
-          f"files verified; bank 0 checksum fixed")
+    print(f"built: files and directory use {used} of {CAPACITY} sectors ({CAPACITY - used} free); "
+          f"boot sector size {total}; files verified; bank 0 checksum fixed")
 
 
 def cmd_selftest(a):

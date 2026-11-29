@@ -47,7 +47,7 @@ docs/
   test-checklist.md        continuity / probing / software tests still to do
 hdl/rampac/                FPGA logic for the clone, bench and fit scripts
 hdl/rampac74/              74HCT + SRAM clone: chip-level netlist and bench
-tools/romdisk/             builds ROM-disk / replacement ROM images from your own dumps
+tools/romdisk/             builds ROM-disk / replacement ROM images from your own dumps (incl. "ROM D" with v1.12 programs)
 data/
   Headstart_Explorer_memory_expansion.xlsx   original continuity map (motherboard side)
 ```

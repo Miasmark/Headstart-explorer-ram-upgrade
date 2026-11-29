@@ -148,6 +148,6 @@ The ROM software is **older** than the owner's Master Disk v1.12:
   and Tutorial disks 1989-09, Master Disk v1.12 1990-09). The update path was designed in:
   `BB.EXP` asks for an "Explorer Update disk", the apps fall back to the "internal version",
   and `LAUNCH.CMD` (already V1.05 in ROM) looks in a `\PATCHES\` folder, with an "unpatched version" fallback.
-- The v1.12 files are larger, full replacements, so they would not fit into the fixed
-  670-sector, three-bank ROM disk as they are; keeping them on floppy (or hard disk) is the
-  practical route.
+- The v1.12 files are larger, full replacements and do not fit unpacked (832 sectors), but
+  packed with UPX they fit easily: **"ROM D"** (unofficial) uses 528 of 695 sectors. Recipe
+  and checks: [tools/romdisk/README.md](../tools/romdisk/README.md). Not tested on hardware.
