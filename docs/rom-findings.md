@@ -43,6 +43,33 @@ These match the GUI applications on the Master Disk (`DATEBOOK.EXP`, `FILE.EXP`,
 `PHONE.EXP`): the Explorer's built-in programs live on this ROM disk ("Using internal
 version" in the GUI's messages).
 
+## IC05 (EX105B-2), whole chip
+
+The two halves joined (lower, then upper) give a 128K image. File hashes, for matching
+future reads (the files stay in scratch):
+
+| File | sha256 |
+|---|---|
+| lower 64K | `7b8b365b648a1dd0fdb2ae5e272f971e3fae74d23f152e55d9008466f075b3f9` |
+| upper 64K | `b52598a60241631338279e58b03ed31d6c829404c5d4925a3fb8dc534b136b71` |
+| joined 128K | `60138b62243d42f4719abd865d069917a25874b10fec913222e7949328124646` |
+
+ROM-disk contents found (each a 1,689-byte loader stub with compressed data appended):
+
+| Program | ROM range | Compressed | Master Disk `.EXP` | Ratio |
+|---|---|---|---|---|
+| DATEBOOK | 1E00h–93FFh | about 30.0K | 38,416 | 0.78 |
+| FILE | 9400h–EDFFh | about 22.5K | 32,314 | 0.70 |
+| PHONE | EE00h–12FFFh (across the join) | about 16.5K | 21,738 | 0.78 |
+| WORD | 13000h–1CDB5h | about 39.4K | 60,738 | 0.66 |
+
+- Every file starts on a 512-byte sector boundary counted from 600h.
+- PHONE spans the join with a ratio in line with the others, which supports the order and
+  the integrity of the two reads [estimate].
+- 1CDB6h–1FFFFh is blank (FF): IC05 is probably the **last** bank, partly filled.
+- The other programs (bulletin board, calculator, control panel, navigator, the toolkit,
+  DOS itself) are presumably in IC04.
+
 ## What ROMDOS does
 
 - **Init** points INT 19h (bootstrap) at its own handler.
@@ -92,8 +119,9 @@ version" in the GUI's messages).
 
 - [ ] DEBUG on the running Explorer: `D E000:0` should show `55 AA 80 EB 25 90 0B`
       "ROMDOS 1.0". If ROMDOS appears at another segment, the window position changes.
-- [ ] Upper 64K of IC05 (pin 22 high), and both halves of IC04 (EX105B-1). Bank 0, with
-      the ROM disk's boot sector at 600h, is probably in IC04.
+- [x] Upper 64K of IC05 (pin 22 high).
+- [ ] Both halves of IC04 (EX105B-1). Bank 0, with the ROM disk's boot sector at 600h, is
+      probably in IC04.
 - [ ] Which chip and half each bank is, from the dumps (bank 0 = 96K + BIOS?).
 - [ ] The BIOS (IC03): memory sizing to 640K with the pack, port 208h, the INT 15h "VT"
       table.

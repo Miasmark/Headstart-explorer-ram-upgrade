@@ -81,7 +81,8 @@ Tick items off and record results in the relevant doc (or the spreadsheet in `da
 ## ROMs (see rom-findings.md)
 
 - [ ] `D E000:0` in DEBUG shows the ROMDOS header (`55 AA 80 ... ROMDOS 1.0`).
-- [ ] Upper 64K of IC05; both halves of IC04 (27C512 type, pin 22 low then high).
+- [x] Upper 64K of IC05.
+- [ ] Both halves of IC04 (27C512 type, pin 22 low then high).
 - [ ] BIOS EPROM (IC03) dump.
 
 ## Later
