@@ -39,8 +39,8 @@ docs/
   software-findings.md     what the Explorer system software expects of the pack
   sram-ems-design.md       draft design: SRAM + FPGA clone with LIM EMS (CPLD fallback)
   expansion-options.md     what each further idea would take (ROM, OPL2, RP2350, ISA slot)
-hdl/rampac/                FPGA logic for the clone, bench and fit scripts
   test-checklist.md        continuity / probing / software tests still to do
+hdl/rampac/                FPGA logic for the clone, bench and fit scripts
 data/
   Headstart_Explorer_memory_expansion.xlsx   original continuity map (motherboard side)
 ```
