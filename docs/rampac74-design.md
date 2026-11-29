@@ -110,6 +110,16 @@ decode, a 74HCT257 to share SRAM A14 up, a 74HCT139 and more AS6C4008 chips: rou
 double the board. Or replace U1–U4 and U6 with an ATF22V10C (5 V, programmable on the
 T56). Decide after the space measurements.
 
+## Fit in the cartridge
+
+Board area about 4,800 mm² ([ram-pac-board.md](ram-pac-board.md)). Through-hole, the nine
+packages take about 2,650 mm² of footprint (4 x DIP-16, 3 x DIP-14, 2 x DIP-20, one
+600-mil DIP-32), comparable to the original's nine DIPs: a 2-layer board as the original.
+In SMD it needs about a third of that, which leaves room for the EMS add-on. Height:
+about 8 mm above the board at the shell's thickest point [estimate], so DIPs soldered
+directly (4.5–5 mm) are fine; DIPs in sockets (8–9 mm) only where the shell is deepest.
+Nothing tall on the underside (about 3 mm).
+
 ## Open points
 
 - **B15** (original PAL pin 13): if the motherboard expects the pack to drive it, this

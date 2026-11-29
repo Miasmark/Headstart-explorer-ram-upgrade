@@ -19,6 +19,22 @@ side near the edge connector (partly legible: `P/N 9916504200`-ish — needs con
 
 Date codes: logic 8930 / 8935, DRAM "943" → built around late 1989.
 
+## Physical (owner's measurements, 2026-11-29)
+
+- PCB about **103 x 54 mm**, with a **30 x 25 mm** piece cut out, not counting the edge
+  fingers. Usable area about 4,800 mm².
+- Edge fingers: 25 per side at the **ISA pitch (2.54 mm)**, although there are fewer
+  contacts than ISA.
+- Shell: **15 mm** deep at its thickest point; the PCB sits about **5 mm** in. So roughly
+  10 mm above the component side and 5 mm below the board, minus the shell walls
+  [estimate: about 8 mm and 3 mm usable]. The shell tapers, so tall parts go where it is
+  deepest.
+- The cavity in the Explorer extends **8 cm past the back** of the pack, getting lower
+  further back: room for a longer board in a new shell, for flat parts only.
+- Still needed for a PCB outline: which corner the cut-out is in (measured from the finger
+  edge), the three mounting holes (positions, diameters), finger offset and length, board
+  thickness, and where the shell is deepest.
+
 ## Observations relevant to upgrading / cloning
 
 - **Inversions:** '240 (inverting) feeding '158 (inverting) may cancel out. For DRAM the
