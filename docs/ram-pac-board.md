@@ -13,7 +13,7 @@ side near the edge connector (partly legible: `P/N 9916504200`-ish — needs con
 | U5 | 20-pin DIP under a "RAM PACK" label | Almost certainly a PAL (16L8 / 16R4 / 16R6 / 16R8) or GAL16V8. Likely: address decode, RAS/CAS generation, '245 enable/direction, possibly address remapping (see [memory-map.md](memory-map.md)). |
 | U6, U7, U8 | GoldStar GD74LS158 | Quad 2:1 multiplexers (inverting). Switch row/column halves of the address onto the DRAM address pins. 3 x 4 = 12 channels; 256K x 4 DRAM needs only 9. |
 | U9 | GoldStar GD74LS74A | Dual D flip-flop — probably the RAS → mux-select → CAS timing chain, clocked from CLK. |
-| RP1, RP2, RP3 | DRA 330J8 | 33 Ω resistor networks — most likely series damping on DRAM address/RAS/CAS lines. |
+| RP1, RP2, RP3 | DRA330J8 (all three) | 33 Ω, 5 %, 8-pin SIP resistor networks (isolated or bussed: to measure) — series damping on DRAM lines. RP3 carries U4 pin 16 (B11, inverted) [owner, 2026-11-29]. |
 | C1–C9 | ceramic | Supply decoupling, one per IC. |
 | P1 | card edge | 2 x 25 contacts. Silkscreen marks pin 1 and 25 on the component side. |
 
