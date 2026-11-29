@@ -151,6 +151,28 @@ FRAME and BASE are constants in the FPGA image (no jumpers, to save space).
 
 ## FPGA choice
 
+**Selected (owner, 2026-11-29): LCMXO2-2000HC-4TG100C.** It is the most plentiful
+part at a decent price, and it fits easily:
+
+| Resource | Needed (estimate) | LCMXO2-2000HC TQFP-100 |
+|---|---|---|
+| User I/O | about 41 | 79 (datasheet figure, to confirm) |
+| LUT4 | decode, 5 registers, 7-bit page adder: roughly 100–200 | 2,112 |
+| EBR (9 Kbit each) | 0 for the base design | 8 (about 8 KB as 1K x 8 blocks) |
+| Supply | single 3.3 V | HC = internal core regulator |
+| Configuration | ready before the BIOS sizes memory | instant-on from internal flash |
+
+- It is the same family as the Trackstar clone's -2000HC (TQFP-144), so the Diamond
+  setup, the open flow and the ISA bench style carry over.
+- **Not 5 V tolerant**: the LVC buffers stay.
+- 8 EBR are just enough for an 8 KB option ROM (e.g. the XT build of the XT-IDE
+  Universal BIOS), using all of them. A larger ROM would need the -4000HC or an
+  external flash.
+- TQFP-100 body 14 x 14 mm (16 x 16 mm over the leads), 0.5 mm pitch: hand-solderable,
+  but it is the largest part on the board. Check it against the space measurements.
+
+Other options considered:
+
 | Option | Package | Notes |
 |---|---|---|
 | GW1N-UV9 | LQ100 (16 x 16 mm, 0.5 mm) | Same part, pin data and open toolchain (yosys + Apicula) as the 7800 cart; far more logic than needed; set fast boot |
@@ -169,7 +191,7 @@ XT-IDE Universal BIOS) without a separate flash chip.
 | Part | Qty | Package | Notes |
 |---|---|---|---|
 | CY62167EV30 | 1 | TSOP-I 48 | 2 MB SRAM, x8 mode (as the 7800 cart) |
-| FPGA (see above) | 1 | QN88 / LQ100 / QFN | |
+| LCMXO2-2000HC-4TG100C | 1 | TQFP-100 | see "FPGA choice" |
 | 74LVC244 | 3–4 | TSSOP-20 | address and control inputs |
 | 74LVC245 | 1 | TSSOP-20 | data bus; /OE pull-up |
 | 3.3 V LDO | 1 | SOT-23-5 / SOT-223 | from the bus +5 V |
