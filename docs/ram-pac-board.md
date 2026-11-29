@@ -31,6 +31,14 @@ Date codes: logic 8930 / 8935, DRAM "943" → built around late 1989.
   deepest.
 - The cavity in the Explorer extends **8 cm past the back** of the pack, getting lower
   further back: room for a longer board in a new shell, for flat parts only.
+- From the shell photos: three screws match the board's three holes (two along the narrow
+  strip next to the fingers, one in the main body by the cut-out); the cut-out is the
+  corner diagonally opposite the fingers' start, with an angled shell edge; the shell is
+  **stepped** — the strip next to the fingers is thinner, the main body taller — so tall
+  parts belong in the main body; the board is clamped between the two shell halves at the
+  parting line, so its edges must stay clear.
+- Best way to get the outline: a flatbed scan of the bare board (both sides, 300–600 dpi,
+  ruler on the glass), scale checked against the 2.54 mm finger pitch.
 - Still needed for a PCB outline: which corner the cut-out is in (measured from the finger
   edge), the three mounting holes (positions, diameters), finger offset and length, board
   thickness, and where the shell is deepest.
