@@ -44,6 +44,7 @@ docs/
   rom-findings.md          motherboard ROMs: ROMDOS, the banked ROM window, how they were read
   rom-replacement.md       repair options for the ROM sockets; ROM vs disk software versions
   rampac74-design.md       74HCT + SRAM clone: parts, netlist with pin numbers, timing
+  scan-tools.md            survey of existing DOS hardware-scan tools (InfoPlus as base)
   test-checklist.md        continuity / probing / software tests still to do
 hdl/rampac/                FPGA logic for the clone, bench and fit scripts
 hdl/rampac74/              74HCT + SRAM clone: chip-level netlist and bench
