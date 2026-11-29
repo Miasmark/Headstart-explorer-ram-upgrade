@@ -44,16 +44,21 @@ Date codes: logic 8930 / 8935, DRAM "943" → built around late 1989.
   the fingers); across the board the photo is foreshortened (height 49.5 vs the owner's
   about 54 mm). Coordinates in mm, origin bottom-left, y up, as photographed:
 
+  Heights below are scaled to the owner's 54 mm full height (x1.09); the owner measured
+  the cut-out as **15 mm tall at its tallest point** [owner, 2026-11-29] (draft: 13.7).
+
   | Point | x, y |
   |---|---|
-  | bottom-left corner | 0, 0 |
-  | left edge top (cut-out starts) | 1.6, 36.9 |
-  | cut-out inner corner | 23.5, 38.4 |
-  | top of the diagonal | 30.0, 49.5 |
-  | top edge, before a small step | 85.3, 48.8 |
-  | small step down / end | 85.9, 45.2 / 98.2, 44.9 |
-  | top-right / bottom-right corners | 99.2, 44.1 / 99.8, 0 |
-  | holes (rim about 4.6 mm, may include the shell boss) | (6.1, 4.8), (34.2, 42.8), (93.1, 3.7) |
+  | bottom-left corner | 0, 0.0 |
+  | left edge top (cut-out starts) | 1.6, 40.3 |
+  | cut-out inner corner | 23.5, 41.9 |
+  | top of the diagonal | 30.0, 54.0 |
+  | top edge, before a small step | 85.3, 53.2 |
+  | small step down | 85.9, 49.3 |
+  | step end | 98.2, 49.0 |
+  | top-right corner | 99.2, 48.1 |
+  | bottom-right corner | 99.8, 0.0 |
+  | holes (rim about 4.6 mm, may include the shell boss) | (6.1, 5.2), (34.2, 46.7), (93.1, 4.0) |
   | fingers: 25 at 2.54 mm, first / last centre | x = 27.1 / 88.1 |
 
   On the component side the outline is mirrored.
