@@ -4,7 +4,7 @@ Goal: document and reproduce the **HeadStart Explorer 256K RAM Pac (model EX-938
 the memory expansion cartridge for the HeadStart Explorer XT-class computer.
 
 Original RAM Pacs are effectively unobtainable — it took years to find one, and the
-original Explorer manual already noted the expansion as "out of stock" while the
+original Explorer manual already had a handwritten note stating the expansion as "out of stock" while the
 computers were still being sold. A faithful (or functionally equivalent) clone is the
 only practical way to get more of them.
 
