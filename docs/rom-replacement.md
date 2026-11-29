@@ -77,3 +77,12 @@ The ROM software is **older** than the owner's Master Disk v1.12:
 - The GUI looks for updated programs on disk first and falls back to the ROM copies
   ("Using internal version"), so the floppy carried the updates.
 - Board A's EX105**A** set is presumably older still; reading it would show the progression.
+- Likely history [owner hint 2026-11-29; consistent with the dates]: the mask ROMs froze
+  the software available at manufacture (files 1989-09-24, BIOS 09/15/89, board date
+  codes 8930–8935), while floppies could be reissued during the product's life (Programs
+  and Tutorial disks 1989-09, Master Disk v1.12 1990-09). The update path was designed in:
+  `BB.EXP` asks for an "Explorer Update disk", the apps fall back to the "internal version",
+  and `LAUNCH.CMD` V1.12 adds a `\PATCHES\` folder with an "unpatched version" fallback.
+- The v1.12 files are larger, full replacements, so they would not fit into the fixed
+  670-sector, three-bank ROM disk as they are; keeping them on floppy (or hard disk) is the
+  practical route.
