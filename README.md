@@ -48,6 +48,7 @@ docs/
   test-checklist.md        continuity / probing / software tests still to do
 hdl/rampac/                FPGA logic for the clone, bench and fit scripts
 hdl/rampac74/              74HCT + SRAM clone: chip-level netlist and bench
+tools/expscan/              EXPSCAN.COM: Explorer hardware scan (8086), with an emulator test
 third_party/infoplus-1.58/ InfoPlus 1.58 (public domain) source and program, starting point for a scan tool
 tools/romdisk/             builds ROM-disk / replacement ROM images from your own dumps (incl. "ROM D" with v1.12 programs)
 data/

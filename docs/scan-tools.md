@@ -20,3 +20,5 @@ ports known to be unsafe to read (2E8h/25Dh sequence).
 Status (2026-11-29): the owner supplied both archives; licence confirmed as public domain;
 unmodified copy in [third_party/infoplus-1.58/](../third_party/infoplus-1.58/ORIGIN.md)
 with notes on running it safely on the Explorer (skip page 8's sound-card port probes).
+
+The Explorer-specific scan is now [tools/expscan](../tools/expscan/README.md) (EXPSCAN.COM, NASM, 8086).
