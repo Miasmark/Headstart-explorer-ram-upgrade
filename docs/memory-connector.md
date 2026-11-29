@@ -71,7 +71,9 @@ DRAM timing to follow: B10, B11, B16, B17 and B18 stay unconnected. **B15** must
 settled: if it is an output the motherboard expects from the pack, the clone must drive it.
 A faithful DRAM copy would have to pass these strobes through as the original does.
 
-Still to trace: U9 pins 2 (D1), 5/6 (Q1, /Q1), 1/4 (/CLR1, /PRE1); 74LS74 pins: 1 /CLR1,
+U9 pin 2 (D1) shares a net with U4 input 2A1 (pin 11) [owner, 2026-11-29]. Still to trace:
+the source of that net (edge contact or PAL pin?), U4 pin 9 (2Y1), U9 pins 5/6 (Q1, /Q1),
+1/4 (/CLR1, /PRE1); 74LS74 pins: 1 /CLR1,
 2 D1, 3 CLK1, 4 /PRE1, 5 Q1, 6 /Q1, 7 GND, 8 /Q2, 9 Q2, 10 /PRE2, 11 CLK2, 12 D2, 13 /CLR2,
 14 VCC; U7's A and B inputs carry low/high CPU address bits (row/column pairs).
 
