@@ -58,6 +58,13 @@ No inverters are needed if the images are placed to match the /CE levels:
   the pin numbers in the jumper setting used; the clearance above the sockets (case,
   keyboard, drives).
 
+## Building replacement images
+
+`tools/romdisk/romdisk.py` builds the three chip images and the 512K miniboard image from
+the owner's dumps plus a folder of files ([tools/romdisk/README.md](../tools/romdisk/README.md)).
+Its self-test reproduces the original EX105B chips byte for byte. Capacity is 695 sectors;
+the unpacked v1.12 programs need 832, so they must be packed with a DOS EXE packer first.
+
 ## Version of the ROM set (EX105B) vs the disks
 
 The ROM software is **older** than the owner's Master Disk v1.12:

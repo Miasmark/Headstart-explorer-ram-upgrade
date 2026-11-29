@@ -37,6 +37,16 @@ Row A is ISA A2–A26 in order.
 
 ## Unknown pins (B10, B11, B12, B14–B18)
 
+**Traced so far (RAM Pac side):**
+
+| Pin | Card connection | Meaning |
+|---|---|---|
+| B10 | U7 (second 74LS158) pin 13 = input **4B** of multiplexer 4 [owner, 2026-11-29] | an address bit from the motherboard into the DRAM row/column multiplexing: most likely a bank bit for the DC000 window, which points to the motherboard holding the port 208h register |
+
+Next to trace: U7 pins 14 (4A, the paired input), 12 (4Y, to which DRAM pin), 1 (select)
+and 15 (enable); the other unknown pins on the card side; and on the motherboard, where
+B10 comes from (74LS173 output?) and whether it follows `O 208 80/81` in DEBUG.
+
 The known pins already include everything a RAM card needs. The 8 unknown pins are
 therefore most likely **motherboard-generated** signals, not bus signals. Hypotheses,
 roughly in order of likelihood:

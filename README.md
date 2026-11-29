@@ -44,6 +44,7 @@ docs/
   rom-replacement.md       repair options for the ROM sockets; ROM vs disk software versions
   test-checklist.md        continuity / probing / software tests still to do
 hdl/rampac/                FPGA logic for the clone, bench and fit scripts
+tools/romdisk/             builds ROM-disk / replacement ROM images from your own dumps
 data/
   Headstart_Explorer_memory_expansion.xlsx   original continuity map (motherboard side)
 ```
