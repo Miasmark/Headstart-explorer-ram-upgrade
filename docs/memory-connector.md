@@ -46,7 +46,7 @@ Row A is ISA A2–A26 in order.
 | B12 | not connected on the RAM Pac [owner, 2026-11-29] | unused by the pack; the clone leaves it open |
 | B14 | not connected on the RAM Pac [owner, 2026-11-29] | unused by the pack; the clone leaves it open |
 | B15 | U5 (the PAL) pin 13 [owner, 2026-11-29] | a PAL I/O pin: an input from the motherboard (16L8/16R4/GAL) or an output to it (combinational, or registered on a 16R6/16R8). Direction to settle: with the pack out, does the motherboard drive B15? |
-| B16 | U4 (74LS240) pin 2 = input **1A1**; inverted output on pin 18 (1Y1) [owner, 2026-11-29] | second motherboard signal through U4's first group (B11 is 1A2) |
+| B16 | U4 (74LS240) pin 2 = input **1A1**; inverted output on pin 18 (1Y1) -> 33 Ω -> **pin 4 of U1 and U2** [owner, 2026-11-29] | **/RAS of both DRAMs**: the motherboard drives the pack's row strobe |
 | B17 | U4 (74LS240) pin 15 = input **2A3**; inverted output on pin 5 (2Y3) [owner, 2026-11-29] | third motherboard signal through U4, in its second group |
 | B18 | U7 (74LS158) pin 1 = **SELECT** of all four of U7's multiplexers [owner, 2026-11-29] | the motherboard switches U7 between its A and B inputs |
 
@@ -57,8 +57,9 @@ Row A is ISA A2–A26 in order.
 
 Working interpretation [estimate], revised after the B11 -> /CAS trace: the motherboard's
 memory controller (most likely the Acer M1101 chipset) generates the pack's **DRAM
-timing**. B11 is the pack's /CAS (inverted on the card by U4). B16 and B17, the other two
-U4 inputs, are then likely /RAS (or /WE, /OE). B18, on U7's SELECT, is likely the
+timing**. B11 is the pack's /CAS and B16 its /RAS (both inverted on the card by U4,
+confirmed by tracing to DRAM pins 17 and 4). B17, the third U4 input, is then likely /WE
+or /OE (or the '245 direction). B18, on U7's SELECT, is likely the
 controller's row/column switch. The pack would then be an extension of the motherboard's
 DRAM array (muxes, buffers, two DRAMs), refreshed by the chipset, with the port 208h
 register and the window decode on the motherboard. An alternative reading of U7 (a bank
@@ -70,8 +71,8 @@ DRAM timing to follow: B10, B11, B16, B17 and B18 stay unconnected. **B15** must
 settled: if it is an output the motherboard expects from the pack, the clone must drive it.
 A faithful DRAM copy would have to pass these strobes through as the original does.
 
-Predictions to check: U4 pins 18 (B16) and 5 (B17) through RP pairs to DRAM pin 4 (/RAS),
-3 (/WE) or 16 (/OE); U7's A and B inputs carry low/high CPU address bits (row/column pairs).
+Predictions to check: U4 pin 5 (B17) through an RP pair to DRAM pin 3 (/WE) or 16 (/OE)
+(B16 -> pin 4 /RAS confirmed); U7's A and B inputs carry low/high CPU address bits (row/column pairs).
 
 74LS158 pins: 1 = SELECT, 2/3 -> 4 (1A/1B -> 1Y), 5/6 -> 7, 11/10 -> 9, 14/13 -> 12,
 15 = /G, 8 = GND, 16 = VCC.
