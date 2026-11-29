@@ -48,12 +48,27 @@ Row A is ISA A2–A26 in order.
 | B15 | U5 (the PAL) pin 13 [owner, 2026-11-29] | a PAL I/O pin: an input from the motherboard (16L8/16R4/GAL) or an output to it (combinational, or registered on a 16R6/16R8). Direction to settle: with the pack out, does the motherboard drive B15? |
 | B16 | U4 (74LS240) pin 2 = input **1A1**; inverted output on pin 18 (1Y1) [owner, 2026-11-29] | second motherboard signal through U4's first group (B11 is 1A2) |
 | B17 | U4 (74LS240) pin 15 = input **2A3**; inverted output on pin 5 (2Y3) [owner, 2026-11-29] | third motherboard signal through U4, in its second group |
+| B18 | U7 (74LS158) pin 1 = **SELECT** of all four of U7's multiplexers [owner, 2026-11-29] | the motherboard switches U7 between its A and B inputs |
 
 74LS240 pins: group 1 enable /1G = 1, inputs 2/4/6/8 -> outputs 18/16/14/12; group 2 enable
 /2G = 19, inputs 11/13/15/17 -> outputs 9/7/5/3; GND 10, VCC 20.
 
-Next to trace: all eight U4 inputs (which contacts) and outputs (where they go), starting
-with pin 16; U4 pins 1 and 19; U7 pins 14 (4A, the paired input), 12 (4Y, to which DRAM
+**All eight unknown pins are now traced on the card side.** Working interpretation
+[estimate]: U7 is not a row/column multiplexer but a *substitution* multiplexer. Its A
+inputs carry CPU address lines; its B inputs carry motherboard-supplied bits (B10 on 4B,
+probably the U4 outputs on the others); B18, driven by the motherboard, selects B when
+the motherboard decodes an access to the DC000 window. The bank bits then replace
+A14–A16 in the pack's DRAM address. That would put the port 208h register and the
+window decode on the motherboard (74LS173 and "PAL-V1.00" near the connector), with the
+pack only following. The clone's own 208h latch and DC000 decode give the same behaviour
+without these pins.
+
+74LS158 pins: 1 = SELECT, 2/3 -> 4 (1A/1B -> 1Y), 5/6 -> 7, 11/10 -> 9, 14/13 -> 12,
+15 = /G, 8 = GND, 16 = VCC.
+
+Next to trace: U4 outputs 16, 18 and 5 (to U7's B inputs 3, 6, 10, or to the PAL?); U7's A
+inputs 2, 5, 11, 14 (A14–A16, A17?) and outputs 4, 7, 9, 12 (into U6/U8 or straight to the
+DRAMs?); U4 pins 1 and 19; U4 pins 1 and 19; U7 pins 14 (4A, the paired input), 12 (4Y, to which DRAM
 pin), 1 (select) and 15 (enable); the remaining unknown pins on the card side; and on the motherboard, where
 B10 comes from (74LS173 output?) and whether it follows `O 208 80/81` in DEBUG.
 
