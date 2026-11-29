@@ -74,6 +74,9 @@ Tick items off and record results in the relevant doc (or the spreadsheet in `da
       read `FF`.
 - [ ] Physical space inside the Explorer with the RAM Pac plugged in: where, and how much.
 - [ ] Maximum component height inside the closed cartridge shell.
+- [ ] Scope RESET DRV (connector row B pos 3) at power-on: how long it stays high
+      (FPGA boot-time budget).
+- [ ] Bus CLK frequency (row B pos 9).
 
 ## Later
 
