@@ -70,6 +70,20 @@ ROM-disk contents found (each a 1,689-byte loader stub with compressed data appe
 - The other programs (bulletin board, calculator, control panel, navigator, the toolkit,
   DOS itself) are presumably in IC04.
 
+## IC04 (EX105B-1), lower 64K
+
+sha256 `19759716ac24cd370328716d26f456e98ba11936f70887bfa1508e37ec990d63`.
+
+- Offsets 0–3FFh are **byte-identical to IC05's** ROMDOS header and code, as the bank
+  switching requires (the copy routine runs from the window while it switches).
+- 600h is **not** a boot sector here either. The chip continues the ROM disk with the
+  boot-time files: Microsoft Mouse Driver 6.24 (`MOUSE.SYS`), `PBUFFER.SYS`, `LAUNCH.CMD`,
+  then a compressed program at 2400h.
+- So IC04 and IC05 are middle and last banks (probably 1 and 2). **Bank 0, with the boot
+  sector, FAT, root directory and DOS, is most likely IC03, the "XT BIOS" EPROM**
+  [estimate]: a 128K EPROM holding the ROMDOS header plus 189 disk sectors (96K) and the
+  Award BIOS in its top 32K (F8000–FFFFF), which is exactly bank 0's 189-sector limit.
+
 ## What ROMDOS does
 
 - **Init** points INT 19h (bootstrap) at its own handler.
@@ -120,9 +134,11 @@ ROM-disk contents found (each a 1,689-byte loader stub with compressed data appe
 - [ ] DEBUG on the running Explorer: `D E000:0` should show `55 AA 80 EB 25 90 0B`
       "ROMDOS 1.0". If ROMDOS appears at another segment, the window position changes.
 - [x] Upper 64K of IC05 (pin 22 high).
-- [ ] Both halves of IC04 (EX105B-1). Bank 0, with the ROM disk's boot sector at 600h, is
-      probably in IC04.
-- [ ] Which chip and half each bank is, from the dumps (bank 0 = 96K + BIOS?).
+- [x] IC04 lower half: a middle bank, not bank 0.
+- [ ] IC04 upper half.
+- [ ] IC03 read as its own EPROM type (check the part under the label): expected bank 0
+      (ROMDOS header, boot sector at 600h, DOS files) plus the BIOS in its top 32K.
+- [ ] Confirm the bank order (IC03 = 0, IC04 = 1, IC05 = 2) from the boot sector and FAT.
 - [ ] The BIOS (IC03): memory sizing to 640K with the pack, port 208h, the INT 15h "VT"
       table.
 - [ ] The A set (OKI EPROMs) for comparison.
