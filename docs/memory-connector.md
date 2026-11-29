@@ -46,6 +46,7 @@ Row A is ISA A2–A26 in order.
 | B12 | not connected on the RAM Pac [owner, 2026-11-29] | unused by the pack; the clone leaves it open |
 | B14 | not connected on the RAM Pac [owner, 2026-11-29] | unused by the pack; the clone leaves it open |
 | B15 | U5 (the PAL) pin 13 [owner, 2026-11-29] | a PAL I/O pin: an input from the motherboard (16L8/16R4/GAL) or an output to it (combinational, or registered on a 16R6/16R8). Direction to settle: with the pack out, does the motherboard drive B15? |
+| B16 | U4 (74LS240) pin 2 = input **1A1**; inverted output on pin 18 (1Y1) [owner, 2026-11-29] | second motherboard signal through U4's first group (B11 is 1A2) |
 
 74LS240 pins: group 1 enable /1G = 1, inputs 2/4/6/8 -> outputs 18/16/14/12; group 2 enable
 /2G = 19, inputs 11/13/15/17 -> outputs 9/7/5/3; GND 10, VCC 20.
